@@ -1,0 +1,23 @@
+{
+  "purpose": "Test fixtures only. Calculate live outputs from the bundled data and trained model.",
+  "dataset_date": "2026-09-28",
+  "T01": {"seed":42,"raw":10589,"missing_removed":203,"duplicates_removed":12,"eligible":4175,"train":3340,"test":835,"mae_pkr":416799,"mae_tolerance_pkr":1000,"r2":0.868,"r2_tolerance":0.002,"training_median_pkr":3397500,"median_baseline_mae_pkr":1238347,"within_5_percent":235},
+  "T02": {"honda_rows":1280,"all_median_pkr":3375000,"min_pkr":330000,"max_pkr":10800000,"models":10},
+  "T03": {
+    "car":{"brand":"Honda","model":"Civic","year":2019,"engine_cc":1800,"fuel_type":"Petrol","transmission":"Automatic","mileage_km":75000},
+    "estimate_pkr":5441753,"tolerance_pkr":100,"changed_mileage_km":100000,"changed_estimate_pkr":5402687
+  },
+  "T04": {"invalid_changes_to_T03":[{"brand":"Toyota"},{"mileage_km":-1},{"mileage_km":125.5},{"mileage_km":720001},{"engine_cc":2000},{"year":2009}],"invalid_deal_inputs":[null,0,-1,100.5]},
+  "T05": {
+    "civic_demand_pkr":5800000,"gap_pkr":358247,"gap_percent":6.58,"status":"Above estimate",
+    "fixed_estimate_pkr":5000000,
+    "boundaries":[[4749999,"Below estimate"],[4750000,"Near estimate"],[5250000,"Near estimate"],[5250001,"Above estimate"]]
+  },
+  "T06": {"max_pkr":3000000,"transmission":"Automatic","fuel_type":"Petrol","count":382,"first":{"brand":"Suzuki","model":"Cultus","year":2021,"mileage_km":69300,"engine_cc":1000,"price_pkr":3000000},"empty_budget_pkr":1},
+  "T07": {
+    "second_car":{"brand":"Toyota","model":"Corolla","year":2019,"engine_cc":1600,"fuel_type":"Petrol","transmission":"Automatic","mileage_km":80000},
+    "estimate_pkr":5078752,"demand_pkr":5100000,"gap_percent":0.42,"absolute_difference_pkr":363001,"lower_gap":"Corolla",
+    "tie_rule":"Equal two-decimal percentages are a tie. A missing demand hides the ranking."
+  },
+  "T10_optional": {"base":"T03","annual_km":15000,"years":1,"equivalent_model_year":2018,"equivalent_mileage_km":90000,"estimate_pkr":5216523}
+}
