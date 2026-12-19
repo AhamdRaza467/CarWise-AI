@@ -2,9 +2,11 @@
 
 Air University, Islamabad     BS Computer Science, Semester 5
 
-Prepared for Ahmad Raza, 242696. Fall 2026. Review draft 0.1, 19 December 2026.
+Prepared for Ahmad Raza, 242696. Fall 2026. CS344L Artificial Intelligence Lab · Version 1.0 · 19 December 2026
 
-> This is the working text of the original Word draft. Page references refer to the Word copy. After review, record accepted changes in DECISIONS.md and update this text. The Word copy is the original snapshot.
+**Phase 2 · Final requirements.** The six features and technology stack are approved. [Decisions](DECISIONS.md) distinguishes the student's choices from rules retained from the draft. [Architecture](ARCHITECTURE.md) is the proposed design for review. The [original Word draft](CarWise_AI_Requirements.docx) remains unchanged.
+
+**Asaan alfaaz mein** — Buyer gaari ki tafseel dega. Model purane ads se asking price ka andaza lagayega. Seller ki demand, budget aur comparison ke liye seedhe hisaab aur filters use honge. Phase 3 student ki approval ke baad shuru hoga.
 
 ## 1   What the project should do
 
@@ -20,17 +22,22 @@ A seller asks 58 lakh for a 2019 Honda Civic. The starter model estimates 54.42 
 | Student presenter | Train and test the model in VS Code, explain one prediction and demonstrate the rules and their limits during the viva. |
 | Lab evaluator | Repeat a known example, try an invalid input and verify the reported model error on unseen listings. |
 
-### What is ready and what needs approval
+### Release 1 scope
 
-The existing VS Code project includes a Pakistani car dataset and Python scripts for training, testing and predicting one car’s asking price. The web screens and saved history are proposed work.
+The repository contains a Pakistani car dataset, command-line training and prediction scripts and a static three-screen design. The following six features are required for the working app. The web app and database are future work.
 
-The proposed core has six screens for the dashboard, price prediction, deal check, budget search, comparison and history. A seventh screen for age and mileage scenarios is optional.
+| Approved feature | Sidebar label | Acceptance checks |
+| --- | --- | --- |
+| Interactive Analytics Dashboard | Dashboard | F01–F04, T02 |
+| AI Car Price Prediction | Predict Price | D01–D04, F05–F06, B01, A01–A05, T01, T03–T04 |
+| Seller Deal Evaluation | Check Deal | F07, B02, T05 |
+| Budget-Based Car Recommendations | Find Cars | F08–F09, B03, T06 |
+| Side-by-Side Car Comparison | Compare Cars | F10–F11, B04, T07 |
+| Prediction History | History | F12–F13, B05, T08 |
 
 The single-user demo is for education. It excludes live ads, accounts, payments, seller contact and mechanical inspection. The data describes advertised prices in September 2026. Actual sale prices can differ.
 
-### How to review this draft
-
-Start with the six decisions on page 9. Pages 2–7 explain the requirements behind them. Page 8 gives the tests for deciding when the project is ready for the lab demo.
+The single-user Windows demo must meet Q01–Q08 and T09. Depreciation is deferred. O01, O02 and T10 describe a possible later comparison with older listings. Predicting future resale prices would require separate evidence and approval.
 
 ## 2   Dataset and input requirements
 
@@ -61,15 +68,15 @@ The starter uses eight columns from Danish Javaid Meo’s [Pakistan Used Cars Da
 
 ### Valid entries and error messages
 
-**D02**  Filter each choice using the earlier selections. If the brand changes, clear any incompatible choices and the old result. Check all six specification fields together before estimating a price.
+**D02**  Offer brand → model → year → engine → fuel → transmission in order. Filter each choice using the earlier selections. If an earlier choice changes, clear incompatible choices and the old result. All six values must occur together in at least one eligible row. Apply the same check to manual, search, comparison and reused inputs.
 
-**D03**  Show the allowed mileage range beside the field. Reject missing, negative, fractional or out-of-range kilometres. Preserve valid fields and explain how to fix the first error.
+**D03**  Show the minimum and maximum mileage observed for the selected model in the eligible rows. Accept both limits. Reject missing, non-finite, negative, fractional or out-of-range kilometres. Preserve valid fields and explain how to fix the first error.
 
-**D04**  Accept seller demands and budgets in positive whole PKR. A seller demand is optional for an estimate and required for a deal check. Never feed it to the model.
+**D04**  Accept seller demands and budgets in positive whole PKR. A seller demand is optional for an estimate and required for a deal check. A budget is required for a search. Keep demand and budget separate from the seven model inputs.
 
 ## 3   Frontend requirements for price estimates
 
-The frontend is the part of CarWise that the buyer sees. The proposed interface uses a local Streamlit web app with a sidebar. The buyer starts on the Dashboard and can open any core screen without signing in.
+The buyer starts on the Dashboard of a local Streamlit app and can open any core screen without signing in. Use the [frontend brief](FRONTEND.md) and [static design](CarWise_Design.html) for visual guidance. Calculate every displayed price, chart and count from the relevant data or saved result. Never copy example values into the app.
 
 ### Navigation and shared behaviour
 
@@ -81,17 +88,17 @@ The frontend is the part of CarWise that the buyer sees. The proposed interface 
 
 **F03**  Show listing count, number of models and the minimum, median and maximum asking prices. Offer brand and year filters plus Reset. Refresh all market figures together. If the selection is empty, show a message and keep Reset available.
 
-**F04**  Show average asking price by brand, median price by model year, price against mileage and counts by transmission. Label axes and units. A separate model panel shows held-out results and a plot of predicted versus listed prices. Market filters leave that panel unchanged.
+**F04**  Use interactive Plotly charts with labelled axes, units and hover values. Show average asking price by brand, median price by model year, price against mileage and counts by transmission. A separate model panel shows held-out metrics and real predicted versus listed test prices with an equality line. Market filters leave that panel unchanged.
 
 ### Predict Price
 
 **F05**  Group the seven inputs from Section 2 under Car details. Provide Estimate Price and Reset. On submission, show the car summary, estimated demand, test error and actions to check a deal, compare the car or save it.
 
-**F06**  While an estimate is being calculated, prevent repeat submissions. If an input changes, hide the previous price and deal label until the user calculates again. Reset clears the draft without deleting saved entries.
+**F06**  Show progress and prevent repeat submissions during calculation. A change to any of the seven car inputs immediately clears the stale estimate, deal and related save actions. Reset clears the draft without deleting saved entries or the other comparison slot.
 
 ### Check Deal
 
-**F07**  Use the current estimate or direct the buyer to Predict Price if none exists. Accept the seller’s demand and show the estimate, difference in rupees, percentage and label together. Recheck a changed demand without retraining the model.
+**F07**  Use the current estimate or direct the buyer to Predict Price if none exists. Show the estimate, seller demand, signed PKR and percentage gaps, label and test MAE together. Editing only the demand clears the old deal, keeps the estimate and requires a fresh deal check. This action never retrains or reruns the model.
 
 Example of buyer-facing text    “The seller is asking PKR 358,247 above the estimate. The model’s average test error is about PKR 416,799. Check the car’s condition and trim.”
 
@@ -99,7 +106,7 @@ Example of buyer-facing text    “The seller is asking PKR 358,247 above the es
 
 ### Find Cars
 
-**F08**  Ask for a maximum budget in PKR. Let the buyer narrow the results by brand, model, transmission, fuel and engine size. Apply all selected filters together. Show the count and a clear action to reset the filters.
+**F08**  Recommend historical listings that match a maximum budget in PKR. Let the buyer narrow results by brand, model, transmission, fuel and engine size. Apply all selected filters together. Show the count, explain the order and offer Reset. Return to page one when the budget or filters change.
 
 **F09**  Show up to ten matches at a time with the seven car details and listed price. Allow paging, opening a car in Predict Price and sending it to comparison slot A or B. Prefill the listed price as the seller’s demand. Call these historical examples and show the data month.
 
@@ -113,11 +120,11 @@ Budget example. With a PKR 3,000,000 limit, Automatic and Petrol selected, the r
 
 ### History
 
-**F12**  Save a successful result only when the user selects Save. Show newest entries first with the date, car, estimate and any deal label. Provide View, Use Again and Delete for each entry. Display an empty state with a link to Predict Price.
+**F12**  Save a successful estimate or checked deal only on an explicit Save action. A rerun or repeated click on the same result must not add a second entry. Confirm success after the write completes. Show newest entries first with the date, car, estimate and any deal label. Provide View, Use Again and Delete for each entry. Display an empty state with a link to Predict Price.
 
-**F13**  Ask for confirmation before deleting a record. Cancel must preserve it. Use Again copies the saved inputs to a new draft. Recalculating the draft must leave the original record unchanged.
+**F13**  Ask for confirmation before deleting a record. Cancel must preserve it. View shows the original values, including the original model version, after retraining. Use Again copies saved inputs and optional demand to a new draft. Revalidate and recalculate with the current model without changing the saved record.
 
-### Optional age and mileage scenario
+### Deferred option for age and mileage
 
 **O01**  If approved, accept annual kilometres as a non-negative whole number and allow one to three years. Show a table of estimated amounts for comparable older cars at higher mileage. Display “September 2026 comparison” and explain that future market prices may differ.
 
@@ -129,21 +136,21 @@ The backend checks the data, runs the trained model and applies the rules below.
 
 ### Estimate and seller comparison
 
-**B01**  Validate every request against D01–D04, even if it comes from History or Find Cars. Return a positive estimate rounded to the nearest PKR. If the result is missing, infinite or non-positive, show an error and do not save or classify it.
+**B01**  Revalidate every request in Python against D01–D04 as applicable, including History, Find Cars and both comparison slots. Return a positive estimate rounded to the nearest PKR. Reject missing, non-finite or non-positive predictions, including any value that rounds to zero. Explain the failure, keep the inputs and prevent saving, deal labelling and ranking that result.
 
 **B02**  Use the whole-rupee estimate for the deal check. Subtract the estimate from the seller’s demand. Divide that difference by the estimate and multiply by 100. Apply the threshold before rounding the percentage to two decimal places for display.
 
-| Difference from estimate | Proposed label | Example demand (1) |
+| Difference from estimate | Label | Example demand (1) |
 | --- | --- | --- |
 | Below −5% | Below estimate | PKR 4,700,000 |
 | From −5% to +5%, inclusive | Near estimate | PKR 4,750,000 |
 | Above +5% | Above estimate | PKR 5,300,000 |
 
-¹ These examples use a PKR 5,000,000 estimate. A demand of PKR 5,250,000 is also within the band. The 5% rule is a proposed display setting. It cannot establish a car’s condition or fair value.
+¹ These examples use a PKR 5,000,000 estimate. A demand of PKR 5,250,000 is also within the band. The 5% threshold is a comparison rule. It gives no confidence interval or proof of condition or fair value.
 
 ### Budget search and comparison
 
-**B03**  Search the 4,175 eligible records by listed demand. Include the budget limit. Sort by highest price within budget, then lowest mileage, newest year, brand and model. Use original row order for any remaining ties. With zero matches, suggest relaxing a filter.
+**B03**  Search eligible rows by listed demand less than or equal to budget. The supplied CSV yields 4,175 such candidates before budget and filters. Sort by highest price within budget, then lowest mileage, newest year, brand and model alphabetically. Use original row order for remaining ties. With zero matches, suggest relaxing a filter. Search works without a trained model.
 
 **B04**  Calculate the absolute difference between estimates. When both demands exist, identify the lower signed percentage gap. Treat equal displayed percentages as a tie. Never label the overall vehicle quality or recommend a purchase from that gap alone.
 
@@ -151,7 +158,7 @@ Comparison example. A 2019 automatic petrol Corolla, 1,600 cc with 80,000 km, ha
 
 ### Local records and optional scenarios
 
-**B05**  Store a unique record ID, save time, seven inputs, estimate, optional demand and deal result, data date, model version and rule threshold locally. Keep entries after restart. Delete only the confirmed ID. A failed save must leave the estimate visible for retry.
+**B05**  Store a unique record ID, save time, seven inputs, estimate, optional checked demand and deal result, data date, model version, test MAE and rule threshold in local SQLite. Keep entries after restart. Delete only the confirmed ID. A failed save must leave the estimate visible for retry.
 
 **O02**  For each selected year, reduce the comparison car’s model year by one and add the annual kilometres. Keep other inputs fixed. Stop before the first unsupported combination and explain the limit. Preserve the original vehicle details.
 
@@ -161,13 +168,13 @@ The project uses supervised learning. Each training row includes car details and
 
 ### Requirements for a repeatable training run
 
-**A01**  Read the eight named fields in Section 2. Remove incomplete rows, then exact duplicates across those fields. Apply D01 and report the counts. Preserve the original CSV. Stop if required fields are missing or a usable split cannot be formed.
+**A01**  Read the eight named fields in Section 2. Remove incomplete rows, then exact duplicates across those fields. Apply D01 and report the counts. Keep original row order. Use this same eligible set for training input, market summaries, allowed choices and search. Preserve the original CSV. Stop if required fields are missing, numeric fields are malformed or a usable split cannot be formed. Flag unusual values for review without silently changing the data.
 
-**A02**  Use the seven inputs as X and price_pkr as y. Split once into 80% training and 20% testing with random seed 42. Fit all data transformations on training rows alone. Keep test prices hidden until evaluation.
+**A02**  Use the seven inputs as X and price_pkr as y. Split once into 80% training and 20% testing with random seed 42. Fit all learned transformations and the regression on training rows alone. Keep test prices hidden until evaluation. Exclude listing prices, seller demands, budgets, row numbers, saved history and dashboard summaries from X. Never tune the model using test scores.
 
 **A03**  Turn brand, model, fuel and transmission into 0/1 columns using one-hot encoding. Standardize year, mileage and engine size using training averages and standard deviations. Fit one multiple linear regression model.
 
-**A04**  Save the transformations and model together. Record the data date, training settings, library versions, sample counts and test results. Load that same model for each estimate. Retrain only through an explicit student action.
+**A04**  Save the fitted transformations and model together using Joblib. Record model version, source date and file identity, ordered features, training settings, library versions, sample counts, metrics and actual held-out pairs for the chart. Load that same trusted local model for the app and command line. Train only on an explicit student command. Starting the app, importing a file, changing a field or viewing history must never train a model.
 
 ### Reference run on the bundled CSV
 
@@ -181,19 +188,19 @@ The project uses supervised learning. Each training row includes car details and
 
 ### How to interpret the estimate
 
-**A05**  Report both test metrics and compare the model’s error with the median baseline. Only 235 of 835 test listings fell within 5% of the estimate. Show the average error beside results. Condition, repairs, exact trim and location can change the asking price.
+**A05**  Calculate test MAE in PKR and R² from unrounded predictions on all test rows. Compare MAE with the error from predicting the training median for every test row. Count listed prices within ±5% of the corresponding estimate. The reference count is 235 of 835. Show average error beside results. Explain that R² measures variation explained and the average error cannot guarantee an individual price. Condition, repairs, exact trim and location can change the asking price.
 
 Evidence comes from the VS Code starter files cars.csv, train.py and predict.py. The comparison with the training median and the count within 5% were calculated on the same 835 test rows.
 
 ## 7   Quality, operation and failure handling
 
-The proposed target is a local Windows laptop running the project from VS Code. A student should be able to repeat the demo after installation without internet access. The targets below are acceptance criteria for the future app.
+The target is a local Windows laptop. The student must be able to run the project from the VS Code terminal and repeat the demo offline after installation.
 
 ### Usability and performance
 
 | ID | Requirement | How to check it |
 | --- | --- | --- |
-| Q01 | Use clear English, readable units, keyboard controls and text labels for status. | At 1366 × 768 and 100% zoom, every core action is reachable. No input or comparison value is cut off. |
+| Q01 | Use clear English, readable units, visible keyboard focus and text labels for status. | At 1366 × 768 and 100% zoom and in a narrower window, every core action is reachable. No input or comparison value is cut off. |
 | Q02 | Respond promptly after loading the model. | On the demo laptop, at least 9 of 10 estimates finish in 2 seconds each. The same target applies to a budget search. |
 | Q03 | Keep the installed demo independent of external services. | Disconnect the network. Open the app, predict, search, compare and reopen a saved entry. |
 | Q04 | Keep user data on this device. Use the locally trained model. | No login, phone number, vehicle registration, remote upload or external model file is required. |
@@ -208,9 +215,9 @@ The proposed target is a local Windows laptop running the project from VS Code. 
 
 ### What the final project should include
 
-**Q08**  Deliver the VS Code project, permitted dataset with credit, dependency versions, setup guide, training instructions, test evidence and a short viva guide. Include a clean first run and a repeat run with the saved model.
+**Q08**  Deliver the Python project, permitted dataset with credit, tested dependency versions, terminal setup and training instructions, test evidence and a short viva guide. Include a clean first run and a repeat run with the saved model. Keep the removed `.vscode` folder absent. Do not depend on editor tasks, remote assets or live services. Exclude private history, local model files and personal details from public packages.
 
-The proposed tools are Python, Streamlit, pandas, scikit-learn, joblib and local SQLite storage. Confirm the final tool choices and component boundaries during the architecture review.
+**Approved stack** — Python, Streamlit, pandas, NumPy, scikit-learn Multiple Linear Regression, Plotly, local SQLite and Joblib. Use the supplied `cars.csv` read-only. Keep the original Word document unchanged.
 
 ## 8   Acceptance tests for the lab demo
 
@@ -225,7 +232,7 @@ Use a 2019 Honda Civic, 1,800 cc, petrol, automatic, driven 75,000 km. The start
 | T01 / D01, A01–05 | Train twice on the original file with seed 42. | Match the split and reproduce MAE within PKR 1,000 and R² within 0.002. Beat the median baseline. |
 | T02 / F01–04 | Open Dashboard. Filter by Honda, then reset. | Show 1,280 Honda records, then 4,175 records and a median of PKR 3,375,000. Model metrics stay fixed. |
 | T03 / F05–06, B01 | Estimate the reference Civic, then enter 100,000 km. | Match the reference within PKR 100. Hide the old result on edit. Recalculate to about PKR 5,402,687. |
-| T04 / D02–04 | Try Toyota with Civic, −1 km and a blank or zero demand. | Reject the wrong model and mileage. Allow an estimate without a demand. Block a deal check with no valid demand. |
+| T04 / D02–04, B01 | Try Toyota with Civic, a 2,000 cc Civic, −1, 125.5 and 720,001 km, and a blank or zero demand. | Reject unsupported combinations and mileage. Allow an estimate without a demand. Block a deal check with no valid demand. |
 | T05 / F07, B02 | Check the Civic. Use the PKR 5 million example in Section 5 for the ±5% boundaries. | Show Above estimate for the Civic. Both boundaries count as Near. A rupee beyond either boundary changes the label. |
 | T06 / F08–09, B03 | Try the 30 lakh example, then a PKR 1 budget. | Return 382 matches in the stated order, then a clear empty result. Never exceed the budget. |
 | T07 / F10–11, B04 | Check the two gaps in Section 5, then equal gaps. Clear one seller’s demand. | Identify the 0.42% gap as lower, then show a tie. Finally, keep both estimates and hide the deal ranking. |
@@ -233,31 +240,15 @@ Use a 2019 Honda Civic, 1,800 cc, petrol, automatic, driven 75,000 km. The start
 | T09 / Q01–08 | Run the checks in Section 7, including missing files. | Record the timings, verify offline access and restore each failed feature without losing saved results. |
 | T10 / O01–02 | If approved, add 15,000 km for one year to the Civic scenario. | Use a 2018 equivalent at 90,000 km. Expect about PKR 5,216,523. Stop if a later year falls outside the data. |
 
-Completion. Pass T01–T09 for the core release. Include T10 if approved. For each test, record the input, actual result, pass or fail and a screenshot or terminal output.
+**Additional checks from Phase 1**
 
-## 9   Decisions before architecture
+- T03–T04 must cover invalid model output. A 2012 Suzuki Mehran, 800 cc, petrol, manual, 760,000 km produced a negative starter estimate. Verify that invalid outputs cannot reach comparison, deal evaluation or storage. Also exercise zero and non-finite values independently of this example.
+- T05 must verify that a demand change leaves the estimate unchanged. T06 must verify paging and transfer of the listing price as a separate demand. T08 must check repeated clicks, a failed write, retry and viewing a snapshot after retraining.
 
-The recommended scope keeps the viva focused on one regression model, a rule for comparing prices and simple filtering. Mark each decision in the last column as accepted, changed or deferred. Record any change in the notes below.
+**Completion** — Pass T01–T09 for the core release. T10 remains deferred. Record inputs, observed results, status and evidence in [TESTS.md](TESTS.md) when tests run. [Reference cases](reference_cases.json) are test expectations only. The original tolerances remain in force.
 
-| Decision | Recommended choice | Review status |
-| --- | --- | --- |
-| Core screens | Include Dashboard, Predict Price, Check Deal, Find Cars, Compare Cars and History. | Pending |
-| Data coverage | Keep the ten models and September 2026 data for the first release. Display prices in PKR and lakh. | Pending |
-| Deal labels | Use Below, Near and Above estimate with the inclusive 5% band. Show the test error next to the label. | Pending |
-| Saved history | Save only on request, on this laptop. Use no accounts. Allow viewing, reusing and confirmed deletion. | Pending |
-| Optional feature | Defer age and mileage scenarios until the core tests pass. Add them only if time allows. | Pending |
-| Course constraints | Use multiple linear regression and simple rules. Record any additional algorithm or report format required by the instructor. | Pending |
+## 9   Requirements and approval
 
-### Review notes
+The [decision record](DECISIONS.md) tracks S1–S6. The six screens, single regression model and selected tools define release 1. Existing coverage and deal thresholds remain the working defaults. No extra instructor rubric has been supplied. Record any later change and its impact on the relevant tests.
 
-Requested changes (blank)
-
-Reviewed by and date (blank)
-
-### What comes next
-
-1. Finalize requirements. Resolve the pending decisions and update this document. Keep the agreed version as the checklist for the lab project.
-
-2. Plan the architecture. Decide how the screens, model, source data and local history will work together. Document their responsibilities and data flow for review.
-
-3. Implement in Codex. Build and verify one approved feature at a time in VS Code. Record the corresponding test result from Section 8 before moving to the next feature.
+The [proposed architecture](ARCHITECTURE.md) describes how to meet these requirements. Phase 3 requires separate student approval. The starter scripts are still the only application code at this stage.
