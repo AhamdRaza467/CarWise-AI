@@ -11,8 +11,8 @@ Start each run with the date, OS, Python and package versions, input data date, 
 | T05 / F07, B02 | Check the Civic. Use the PKR 5 million example in Section 5 for the ±5% boundaries. | Show Above estimate for the Civic. Both boundaries count as Near. A rupee beyond either boundary changes the label. | Pass | [Phase 5](#phase-5-evidence) · Civic and all four boundary checks matched. |
 | T06 / F08–09, B03 | Try the 30 lakh example, then a PKR 1 budget. | Return 382 matches in the stated order, then a clear empty result. Never exceed the budget. | Pass | [Phase 5](#phase-5-evidence) · 382 rows, 39 pages, empty state and transfers verified. |
 | T07 / F10–11, B04 | Check the two gaps in Section 5, then equal gaps. Clear one seller’s demand. | Identify the 0.42% gap as lower, then show a tie. Finally, keep both estimates and hide the deal ranking. | Pass | [Phase 5](#phase-5-evidence) · Lower gap, tie, missing demand and replacement passed. |
-| T08 / F12–13, B05 | Save once, restart, view, cancel deletion and finally confirm. | One entry survives restart and cancellation. Confirmation removes only that entry. | Not run |  |
-| T09 / Q01–08 | Run the checks in Section 7, including missing files. | Record the timings, verify offline access and restore each failed feature without losing saved results. | Not run | [Prediction](#phase-4-evidence) and [search](#phase-5-evidence) timings recorded on Linux. Windows and full demo pending. |
+| T08 / F12–13, B05 | Save once, restart, view, cancel deletion and finally confirm. | One entry survives restart and cancellation. Confirmation removes only that entry. | Pass | [Phase 6](#phase-6-evidence) · Both saves, restart, retraining, reuse, retry and deletion verified. |
+| T09 / Q01–08 | Run the checks in Section 7, including missing files. | Record the timings, verify offline access and restore each failed feature without losing saved results. | Blocked | Linux [prediction](#phase-4-evidence), [search](#phase-5-evidence) and [recovery](#phase-6-evidence) checks complete. Windows laptop and disconnected demo pending. |
 | T10 / O01–02 | If approved, add 15,000 km for one year to the Civic scenario. | Use a 2018 equivalent at 90,000 km. Expect about PKR 5,216,523. Stop if a later year falls outside the data. | Deferred |  |
 
 ## Phase 3 evidence
@@ -108,6 +108,37 @@ Ran `python -m unittest discover -s tests -v` against [the core tests](../tests/
 | Check Deal | Find Cars | [Results and paging](screenshots/mobile-results.png) | Compare Cars |
 | --- | --- | --- | --- |
 | ![Deal](screenshots/mobile-deal.png) | ![Search](screenshots/mobile-find.png) | ![Results](screenshots/mobile-results.png) | ![Comparison](screenshots/mobile-compare.png) |
+
+## Phase 6 evidence
+
+**20 December 2026 · Linux 6.18.64 · Python 3.12.14 · Chromium 156.0.8078.79 · CSV dated 28 September 2026 · seed 42**
+
+Used the [pinned packages](../requirements.txt), including Streamlit 1.68.0 and Plotly 7.2.0, and Python's built-in SQLite. The browser ran a separate copy of the app with a test database. The original CSV, Word report and model had unchanged SHA-256 hashes. No real history was used.
+
+Ran `python -m unittest discover -s tests -v`. All **37 tests passed** in 5.609 seconds, including [25 regression tests](../tests/test_core.py) and [12 history tests](../tests/test_history.py). Temporary databases covered initialization, the 18 saved fields, ordering, a separate Python process, repeated IDs, stale or invalid results, rollback and confirmed deletion by ID. A damaged file and an incompatible table stayed byte-for-byte unchanged.
+
+| Check | Observed result in Streamlit |
+| --- | --- |
+| T08 · Explicit save | [Empty History](screenshots/history-empty.png) linked to Predict Price. A 2019 Civic at 75,000 km returned PKR 5,441,753. Checking PKR 5,800,000 gave +PKR 358,247 (+6.58%), Above estimate. No row existed until [Save Prediction](screenshots/history-save.png). Both screens then disabled Save for that result. |
+| T08 · View Details and Use Again | The draft copied the car and optional demand. Editing mileage cleared the previous result. At 100,000 km the new estimate was PKR 5,402,687. Saving it without a demand put it first. The original row retained its 75,000 km, deal, ±5% threshold and PKR 416,799.35 MAE. |
+| T08 · Restart and retraining | Restarted Streamlit with the test model removed. Both entries opened. After training a new test model (`2026-12-20T07:13:54.316348+00:00`), all fields of both rows still matched their pre-restart values, including version `2026-12-19T17:16:46.325093+00:00`. New saves used the new version. |
+| T08 · Delete | Cancel preserved both rows. Confirming deletion of the older Civic removed just that ID. The newer row still matched all 18 fields. Deleting the last test record restored the empty state. |
+| T09 · File recovery | With both the CSV and model missing, saved details still opened. Use Again explained how to restore the CSV. Predictions resumed after restoring the test CSV and training in the copy. |
+| T09 · Database recovery | A write lock kept the estimate and checked deal visible with [Retry](screenshots/history-retry.png). Releasing the lock and retrying saved one row. A failed deletion also preserved both entries until retried. An exclusive lock blocked History while Predict Price and Find Cars still worked. Retry recovered the list. |
+| T09 · Browser | Inspected all six screens at 1366 × 768. With non-local browser HTTP requests blocked, the dashboard showed 4,175 rows. Prediction, deal check, the 382-match search, Cultus/Vitz comparison and reopening History all worked. No external requests were attempted. |
+| T09 · Small screens | At 390 × 844, saved from both screens, opened details, cancelled and confirmed deletion. Tab showed a visible outline and Enter activated Save. At 320 × 650 all three History actions fit on one line. |
+
+**Still pending for T09** — The demo Windows laptop was unavailable. The fresh Windows setup, ten-run laptop timings and a full demo with the network physically disconnected remain unverified.
+
+### Phase 6 screenshots
+
+![Newest first, with one estimate and one checked deal](screenshots/history.png)
+
+![Original Civic estimate, checked demand, model error and version](screenshots/history-details.png)
+
+| History on mobile | Confirming a deletion on mobile |
+| --- | --- |
+| ![Both test records](screenshots/mobile-history.png) | ![Cancel and Confirm Delete](screenshots/mobile-history-delete.png) |
 
 ## Reporting a result
 

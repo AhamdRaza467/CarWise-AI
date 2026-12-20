@@ -4,6 +4,7 @@ import re
 from numbers import Integral
 
 PAGE_SIZE = 10
+THRESHOLD_PERCENT = 5
 FILTERS = ("brand", "model", "fuel_type", "transmission", "engine_cc")
 
 
@@ -31,9 +32,9 @@ def evaluate_deal(estimate, demand):
     demand = positive_pkr(demand)
     gap = demand - estimate
     # Compare integers first. Rounding a percentage can hide a one-rupee difference.
-    if gap * 100 < -5 * estimate:
+    if gap * 100 < -THRESHOLD_PERCENT * estimate:
         status = "Below estimate"
-    elif gap * 100 > 5 * estimate:
+    elif gap * 100 > THRESHOLD_PERCENT * estimate:
         status = "Above estimate"
     else:
         status = "Near estimate"

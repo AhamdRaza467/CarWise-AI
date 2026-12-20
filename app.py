@@ -1,12 +1,14 @@
 """CarWise AI — market analytics, price estimates and buyer tools."""
 
 from base64 import b64encode
-from datetime import date
+from datetime import date, datetime
 from html import escape
+from uuid import uuid4
 
 import plotly.graph_objects as go
 import streamlit as st
 
+import history
 from car_data import (
     CSV_PATH, DATA_DATE, DROPDOWNS, FEATURES, PROJECT_DIR, get_options, load_data, mileage_range,
 )
@@ -45,7 +47,7 @@ def sidebar(pages):
               <div>CarWise <span>AI</span></div>
             </div>
             <div class="eyebrow">Workspace</div>""")
-        symbols = ["dashboard", "directions_car", "price_check", "manage_search", "compare_arrows"]
+        symbols = ["dashboard", "directions_car", "price_check", "manage_search", "compare_arrows", "history"]
         for page, symbol in zip(pages, symbols):
             key = "selected" if page.url_path == current.url_path else "nav_" + symbol
             with st.container(key=key):
@@ -231,6 +233,7 @@ def dashboard():
 
 
 def clear_deal():
+    state.pop("deal_save", None)
     state.pop("deal", None)
     state.pop("deal_error", None)
 
@@ -239,6 +242,8 @@ def clear_result(prefix=""):
     state.pop(prefix + "prediction", None)
     state.pop(prefix + "input_error", None)
     if not prefix:
+        state.pop("estimate_save", None)
+        state.pop("reused", None)
         clear_deal()
 
 
@@ -312,6 +317,37 @@ def car_inputs(prefix="", slot=""):
         st.error(state[prefix + "input_error"])
 
 
+def save_control():
+    """An estimate and its checked offer can each be saved once, from either screen."""
+    car, result = state.prediction
+    deal = state.get("deal")
+    key = "deal_save" if deal else "estimate_save"
+    if key not in state:
+        state[key] = {"id": uuid4().hex, "saved": False}
+    attempt = state[key]
+    unchecked = current == deal_page and state.get("demand", "").strip() and not deal
+    if unchecked:
+        st.caption("Check the demand first, or clear it to save just the estimate.")
+        return
+    if deal and current == predict_page:
+        st.caption(f"Includes the checked demand of PKR {deal['demand_pkr']:,}.")
+
+    label = "Retry" if attempt.get("error") else "Save Prediction"
+    if st.button(label, key="save_" + attempt["id"], disabled=attempt["saved"],
+                 icon=":material/bookmark:", width="stretch"):
+        try:
+            history.save_prediction(attempt["id"], car, result, deal, cars=cars)
+            attempt["saved"] = True
+            attempt.pop("error", None)
+        except (history.HistoryError, OSError, ValueError) as error:
+            attempt["error"] = str(error)
+        st.rerun()
+    if attempt["saved"]:
+        st.success("Prediction saved to History.")
+    elif attempt.get("error"):
+        st.error("Could not save. " + attempt["error"])
+
+
 def car_form():
     with st.container(border=True, key="car_form"):
         with st.container(horizontal=True, vertical_alignment="center"):
@@ -319,9 +355,13 @@ def car_form():
                 st.html("<h2>Car details</h2>")
             st.button("Reset", icon=":material/restart_alt:", on_click=reset_car)
         car_inputs()
+        if "prediction" in state:
+            save_control()
+        elif state.get("reused"):
+            st.caption("Loaded from History. Select Estimate Price to calculate a new result.")
 
 
-def transfer(car, demand, slot=""):
+def transfer(car, demand, slot="", *, estimate=True):
     """Copy vehicle fields into one independent draft. Price is never a model feature."""
     prefix = slot + "_" if slot else ""
     reset_car(prefix)
@@ -330,7 +370,9 @@ def transfer(car, demand, slot=""):
         state[prefix + field] = inputs[field]
     state[prefix + "mileage"] = f"{inputs['mileage_km']:,}"
     state[prefix + "demand"] = f"{demand:,}" if demand is not None else ""
-    if model is not None:
+    if not estimate:
+        state.reused = True
+    elif model is not None:
         try:
             state[prefix + "prediction"] = (inputs, predict_price(inputs, cars))
         except (ValueError, OSError) as error:
@@ -418,8 +460,8 @@ def optional_price(text):
 
 
 def badge(deal):
-    status = deal["status"]
-    style = status.split()[0].lower()
+    status = escape(deal["status"])
+    style = status.partition(" ")[0].lower()
     return f'<span class="badge {style}">{status}</span>'
 
 
@@ -473,6 +515,7 @@ def check_deal():
                 state.deal_error = str(error)
         if "deal_error" in state:
             st.error(state.deal_error)
+        save_control()
     with right:
         deal = state.get("deal")
         if deal:
@@ -668,6 +711,133 @@ def compare_screen():
     st.caption(caution() + " A smaller gap alone cannot establish which car is better.")
 
 
+def saved_time(record):
+    saved = datetime.fromisoformat(record["saved_at"]).astimezone()
+    return saved.strftime("%d %b %Y · %H:%M:%S %Z")
+
+
+def select_history(detail_id=None, delete_id=None):
+    state.detail_id = detail_id
+    state.delete_id = delete_id
+    state.pop("delete_error", None)
+
+
+def history_actions(record, details=False):
+    record_id = record["id"]
+    detail_id = record_id if details else None
+    if state.get("delete_id") == record_id:
+        st.html(f"""<div class="delete-notice"><b>Delete {car_name(record)}?</b>
+            <p>Saved {saved_time(record)}. This cannot be undone.</p></div>""")
+        if state.get("delete_error"):
+            st.error(state.delete_error)
+        with st.container(horizontal=True):
+            st.button("Cancel", on_click=select_history, args=(detail_id,))
+            label = "Retry" if state.get("delete_error") else "Confirm Delete"
+            if st.button(label, key="confirm_" + record_id, icon=":material/delete:"):
+                try:
+                    deleted = history.delete_prediction(record_id, confirmed=True)
+                    for key in ("estimate_save", "deal_save"):
+                        if state.get(key, {}).get("id") == record_id:
+                            state.pop(key)
+                    select_history()
+                    state.history_notice = "Prediction deleted." if deleted else "Record already removed."
+                except history.HistoryError as error:
+                    state.delete_error = "Delete failed. " + str(error)
+                st.rerun()
+        return
+
+    with st.container(horizontal=True, vertical_alignment="center", key="actions_" + record_id):
+        if not details:
+            st.button("View Details", key="view_" + record_id, icon=":material/visibility:",
+                      on_click=select_history, args=(record_id,))
+        reuse = st.button("Use Again", key="reuse_" + record_id, icon=":material/replay:")
+        st.button("Delete", key="delete_" + record_id, icon=":material/delete_outline:",
+                  on_click=select_history, args=(detail_id, record_id))
+    if reuse:
+        try:
+            car, demand = history.reuse_prediction(record, load_data())
+            select_history()
+            transfer(car, demand, estimate=False)
+        except (OSError, ValueError) as error:
+            st.error(f"Cannot reuse these details. {error} The saved record is unchanged.")
+
+
+def history_card(record):
+    price, demand = record["estimate_pkr"], record["demand_pkr"]
+    offer = (f"<b>PKR {demand:,}</b>" + badge({"status": record["deal_label"]})
+             if demand is not None else '<span class="no-deal">Estimate only</span>')
+    with st.container(border=True, key="record_" + record["id"]):
+        st.html(f"""<div class="history-row">
+            <div><h3>{car_name(record)}</h3>
+            <p>{record['mileage_km']:,} km · {specs(record)}</p></div>
+            <div><span>AI estimate</span><b>PKR {price:,}</b><span>{price/1e5:.2f} lakh</span></div>
+            <div><span>Seller demand</span>{offer}</div>
+            </div><div class="saved-time">{icon("schedule")} Saved {saved_time(record)}</div>""")
+        history_actions(record)
+
+
+def history_details(record):
+    st.button("Back to History", icon=":material/arrow_back:", on_click=select_history)
+    if record is None:
+        st.info("This record is no longer in History.")
+        return
+    price, demand = record["estimate_pkr"], record["demand_pkr"]
+    with st.container(border=True, key="saved_details"):
+        st.html(f"""<div class="saved-title"><h2>{car_name(record)}</h2>
+            <p>Saved {saved_time(record)}</p></div>""")
+        left, right = st.columns(2)
+        with left:
+            st.html(f"<h3>Vehicle details</h3>{spec_rows(record, None)}")
+        with right:
+            if demand is None:
+                offer = "<p>Estimate only · No seller demand saved</p>"
+            else:
+                offer = f"""<hr><div class="spread"><b>Seller demand</b>
+                    {badge({"status": record["deal_label"]})}</div>
+                    <p>PKR {demand:,} · {demand/1e5:.2f} lakh</p>
+                    <p>Gap {gap_text(record)} · {record['gap_percent']:+.2f}%</p>"""
+            st.html(f"""<section class="estimate saved-price">
+                <div class="eyebrow">{icon("bookmark")} Saved estimate</div>
+                <div class="amount">PKR {price:,}</div>
+                <div class="lakh">{price/1e5:.2f} lakh</div>{offer}</section>""")
+        st.html(f"""<div class="saved-meta">
+            <div>Average error (MAE)<b>PKR {record['test_mae_pkr']:,.2f}</b></div>
+            <div>Dataset date<b>{date.fromisoformat(record['data_date']):%d %B %Y}</b></div>
+            <div>Comparison threshold<b>±{record['threshold_percent']:g}%</b></div>
+            <div>Original model version<b>{escape(record['model_version'])}</b></div>
+            </div><p class="record-id">Prediction ID · {escape(record['id'])}</p>""")
+        history_actions(record, details=True)
+
+
+def history_screen():
+    heading("History", "Estimates and checked deals saved on the computer running CarWise AI.")
+    if notice := state.pop("history_notice", None):
+        st.success(notice)
+    try:
+        if state.get("detail_id"):
+            history_details(history.get_prediction(state.detail_id))
+            return
+        records = history.list_predictions()
+        if not records:
+            with st.container(border=True, key="empty_history"):
+                st.html(f"""<div class="empty-history">{icon("bookmark_border")}
+                    <h2>No saved predictions yet</h2>
+                    <p>Estimate a car, then select Save Prediction to keep it here.</p></div>""")
+                st.page_link(predict_page, label="Predict Price", icon=":material/arrow_forward:",
+                             icon_position="right")
+            return
+        label = "prediction" if len(records) == 1 else "predictions"
+        st.html(f'<div class="saved-count">{len(records):,} saved {label} · Newest first</div>')
+        for record in records:
+            history_card(record)
+    except history.HistoryError as error:
+        st.error(str(error))
+        st.button("Retry", icon=":material/refresh:")
+    except (TypeError, ValueError, OverflowError):
+        st.error("A saved record is unreadable. Keep the original database for recovery.")
+        st.button("Retry", icon=":material/refresh:")
+
+
 st.set_page_config(page_title="CarWise AI", layout="wide")
 st.html(ASSETS / "style.css")
 dashboard_page = st.Page(dashboard, title="Dashboard", default=True)
@@ -675,9 +845,16 @@ predict_page = st.Page(prediction, title="Predict Price", url_path="predict")
 deal_page = st.Page(check_deal, title="Check Deal", url_path="deal")
 find_page = st.Page(find_screen, title="Find Cars", url_path="find")
 compare_page = st.Page(compare_screen, title="Compare Cars", url_path="compare")
-pages = [dashboard_page, predict_page, deal_page, find_page, compare_page]
+history_page = st.Page(history_screen, title="History", url_path="history")
+pages = [dashboard_page, predict_page, deal_page, find_page, compare_page, history_page]
 current = st.navigation(pages, position="hidden")
 sidebar(pages)
+
+# Saved snapshots remain readable even if the dataset or the trained model is missing.
+if current == history_page:
+    current.run()
+    st.stop()
+select_history()
 
 try:
     source = CSV_PATH.stat()
