@@ -2,7 +2,46 @@
 
 **Sab se pehle** VS Code mein woh CarWise folder kholo jahan AGENTS.md, train.py aur cars.csv nazar aate hain. Isi folder mein Codex ki new chat kholo. Word report alag se upload karne ki zaroorat nahi.
 
-## Abhi kya karna hai
+## Phase 6 app Windows par chalayein
+
+**Dashboard** par brand aur year se listings filter karein. **Predict Price** par car ki details aur mileage dein. **Check Deal** mein seller ki demand ko estimate se milayein. **Find Cars** mein budget ke andar September 2026 ki listings dekhein aur **Compare Cars** mein A aur B ka farq dekhein.
+
+[Dashboard aur prediction](docs/TESTS.md#phase-4-evidence) · [Buyer screens](docs/TESTS.md#phase-5-evidence) · [History aur test results](docs/TESTS.md#phase-6-evidence)
+
+Python 3.12 ke saath project folder mein PowerShell kholein. Pehli dafa ye commands chalayein.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe train.py
+```
+
+App shuru karne ke liye har baar sirf ye command chalayein.
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+`train.py` local `car_model.joblib` banata hai. Sirf apna train kiya hua model use karein. App dobara kholne se model train nahi hota.
+
+## Prediction History
+
+1. **Predict Price** par estimate nikalein. Sirf estimate rakhna ho to **Save Prediction** dabayein. Seller ki demand bhi rakhni ho to **Check Deal** par demand check karein aur phir save karein.
+2. **History** mein naya record sab se upar hoga. **View Details** se us waqt ki price, deal, model version, dataset date aur average error (MAE) dekhein. Model dobara train karne se purane results nahi badalte.
+3. **Use Again** se gaari ki details aur agar maujood ho to seller ki demand copy hoti hai. Zaroorat ke mutabiq details badlein aur **Estimate Price** dabayein. Naya result alag se save kar sakte hain.
+4. **Delete** ke baad **Cancel** se record rahega. **Confirm Delete** se sirf chuna hua record mitega.
+
+Python mein SQLite pehle se shamil hai. App zaroorat par apne folder mein `carwise.sqlite3` banati hai. History us computer par rehti hai jahan Streamlit chal raha hai. Is single-user app mein sab browser sessions aik hi history dekh sakte hain. Database aur uski temporary files private rakhein.
+
+Save fail ho to estimate screen par rahega. Agar file busy ho to kuch der baad **Retry** dabayein. Agar database kharab ho to app band karein, database aur uski saath wali files ki copy mehfooz rakhein aur recovery ke liye madad lein. Original file delete ya overwrite na karein.
+
+Project ke tests temporary databases use karte hain. PowerShell mein ye command chalayein.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+## Shuruati planning ke steps
 
 1. [Prompts](PROMPTS.md) se sirf Prompt 1 copy kar ke bhejo. Ye pehle requirements check karega.
 2. [Decisions](docs/DECISIONS.md) mein S1–S6 review karo. Agar sir ki rubric ya koi extra condition hai to isi stage par de do.
@@ -19,11 +58,9 @@
 | [Requirements](docs/REQUIREMENTS.md) | Searchable version of the same scope, fields, rules and tests |
 | [Frontend brief](docs/FRONTEND.md) | Layout, visual style, interaction and quality checks |
 | [Test log](docs/TESTS.md) | Acceptance checks and space for evidence |
+| [History](history.py) | Local SQLite storage and validated reuse of saved inputs |
+| [History tests](tests/test_history.py) | Save, restart, retry, recovery and confirmed deletion |
 | [Reference cases](docs/reference_cases.json) | Expected values for testing the real model |
 | [Existing setup guide](README.txt) | How to run the original CLI training and prediction in Windows |
-
-## Starter ka status
-
-Python scripts, dataset aur VS Code tasks included hain. Abhi Ctrl+Shift+B sirf original setup, training aur terminal prediction ke liye hai. Streamlit application baad mein implement hogi. Training ke baad local car_model.joblib banta hai. Demo mein seller ki **asking price** ka estimate show hoga. Ye September 2026 ke data par based hai.
 
 **Privacy**  Is folder mein academic details aur educational-use dataset hain. Isay public repository mein publish na karo jab tak sharing permissions aur personal details review na kar lo.
