@@ -2,6 +2,8 @@
 
 Start each run with the date, OS, Python and package versions, input data date, split seed and model version. The expected numbers are checks on a particular dataset and split. They must never become application defaults or returned predictions.
 
+The [Phase 7 Windows run](#phase-7-evidence) is the latest evidence for T01–T09. Earlier sections retain the results and open items from each original run.
+
 | Test and requirements | Action | Expected | Status | Observed and evidence |
 | --- | --- | --- | --- | --- |
 | T01 / D01, A01–05 | Train twice on the original file with seed 42. | Match the split and reproduce MAE within PKR 1,000 and R² within 0.002. Beat the median baseline. | Pass | [Both runs](#phase-3-evidence) matched all 835 predictions. |
@@ -12,8 +14,52 @@ Start each run with the date, OS, Python and package versions, input data date, 
 | T06 / F08–09, B03 | Try the 30 lakh example, then a PKR 1 budget. | Return 382 matches in the stated order, then a clear empty result. Never exceed the budget. | Pass | [Phase 5](#phase-5-evidence) · 382 rows, 39 pages, empty state and transfers verified. |
 | T07 / F10–11, B04 | Check the two gaps in Section 5, then equal gaps. Clear one seller’s demand. | Identify the 0.42% gap as lower, then show a tie. Finally, keep both estimates and hide the deal ranking. | Pass | [Phase 5](#phase-5-evidence) · Lower gap, tie, missing demand and replacement passed. |
 | T08 / F12–13, B05 | Save once, restart, view, cancel deletion and finally confirm. | One entry survives restart and cancellation. Confirmation removes only that entry. | Pass | [Phase 6](#phase-6-evidence) · Both saves, restart, retraining, reuse, retry and deletion verified. |
-| T09 / Q01–08 | Run the checks in Section 7, including missing files. | Record the timings, verify offline access and restore each failed feature without losing saved results. | Blocked | Linux [prediction](#phase-4-evidence), [search](#phase-5-evidence) and [recovery](#phase-6-evidence) checks complete. Windows laptop and disconnected demo pending. |
+| T09 / Q01–08 | Run the checks in Section 7, including missing files. | Record the timings, verify offline access and restore each failed feature without losing saved results. | Pass | [Windows run](#phase-7-evidence) using isolated offline tests. All 20 warm actions finished within two seconds. The laptop's network settings stayed unchanged. |
 | T10 / O01–02 | If approved, add 15,000 km for one year to the Civic scenario. | Use a 2018 equivalent at 90,000 km. Expect about PKR 5,216,523. Stop if a later year falls outside the data. | Deferred |  |
+
+## Phase 7 evidence
+
+**20 December 2026 · Windows x64 build 26200 · Python 3.12.16 · pip 26.3.1 · SQLite 3.55.0 · Chrome 158.0.8127.108**
+
+**Data dated 28 September 2026 · Seed 42 · Final local model 2026-12-20T07:50:49.319037+00:00**
+
+The project-local Python installation left the system's Python 3.14.3 unchanged. Imports and `pip check` passed with NumPy 2.3.5, pandas 2.2.3, SciPy 1.17.0, scikit-learn 1.8.0, Joblib 1.5.3, Streamlit 1.68.0 and Plotly 7.2.0. The original CSV and Word document retained their SHA-256 hashes.
+
+**42 tests passed in 20.207 seconds** across [25 core tests](../tests/test_core.py), [12 SQLite tests](../tests/test_history.py) and [5 launcher tests](../tests/test_launcher.py). The following PowerShell commands were exercised from the project folder. The two explicit training runs were for T01. Routine startup uses only `run.bat`.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe train.py
+.\.venv\Scripts\python.exe train.py
+.\.venv\Scripts\python.exe predict.py
+.\.venv\Scripts\python.exe predict.py --mileage-km 100000
+.\setup.bat
+.\run.bat
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+| Test | Windows observations |
+| --- | --- |
+| T01 | 10,589 raw rows, 203 incomplete, 12 duplicates, 6,199 filtered out. Split 4,175 eligible listings into 3,340 training and 835 test rows. The 07:48:12 and 07:48:20 UTC runs produced identical metrics and all 835 held-out pairs matched exactly. Reloaded the fitted one-hot encoder, scaler and multiple linear regression with seven inputs. |
+| T01 scores | MAE PKR 416,799.35, R² 0.867940, training median PKR 3,397,500, baseline MAE PKR 1,238,346.71. 235 of 835 were within 5%. R² measures fit. The deal band is a comparison rule. |
+| T02 | [Dashboard](screenshots/windows-dashboard.png) showed 4,175 listings and PKR 3,375,000 median. Honda gave 1,280, Honda plus 2019 gave 95 and all brands in 2019 gave 293. Keyboard Reset restored all rows. Checked hover text on all five plots, 835 test points, the equality line and unchanged R². |
+| T03–T04 | The Civic returned PKR 5,441,753 at 75,000 km and PKR 5,402,687 at 100,000 km in both CLI and browser. Mileage and brand edits cleared the result. Reset cleared the form. Toyota excluded Civic. Empty, −1, 125.5 and 720,001 km failed. Core tests covered the unsupported engine, range endpoints and invalid model outputs. |
+| T05 | A [PKR 5,800,000 demand](screenshots/windows-deal-mobile.png) gave +PKR 358,247, +6.58%, Above estimate. Tested Below and Near, rejected blank, zero, negative and fractional demands, and kept the estimate after demand edits. Both 5% boundaries and the adjacent rupees passed in Python. |
+| T06 | PKR 3,000,000, Automatic and Petrol gave 382 matches. The first was a 2021 Cultus, 69,300 km, PKR 3,000,000. Next, Previous, direct page 39 with two results and a return from Dashboard worked. Adding Suzuki, Cultus and 1,000 cc returned 16 matches on two pages, starting on page one. PKR 1 gave no matches. Verified Reset and transfers to prediction and both comparison slots. |
+| T07 | [Civic vs. Corolla](screenshots/windows-compare.png) showed PKR 363,001 difference. With a PKR 5,100,000 demand, the Corolla estimate of PKR 5,078,752 had the lower gap at +0.42%. Equal rounded gaps tied. Clearing a demand kept the difference and removed the ranking. Manual estimates, Replace, individual resets and Reset both worked. |
+| T08 | The local database passed its integrity check with 18 columns and zero records at setup. Used temporary databases for all Save and Delete tests. A write lock preserved the result for Retry. Duplicate saves were blocked. Saved a checked deal and a separate estimate. Both survived a server restart, missing data and missing model. View, Use Again, Cancel and confirmed deletion preserved the other record. Python tests also verified unchanged snapshots after retraining. |
+
+### T09 on Windows
+
+- **Installation and recovery.** Extracted the application files into a disposable folder with a space in its name, added the Phase 7 changes and ran [setup.bat](../setup.bat) from outside it. It created a fresh environment, model and database. Its local model version was `2026-12-20T07:48:06.608722+00:00`. Running without an environment stopped with setup instructions. Missing CSV, missing columns and missing or corrupt model tests used copies. History stayed readable, search still returned 382 matches without a model and Retry restored prediction after file recovery.
+- **Repeat launch.** The Windows user could not read the first sandbox-generated model. Explicit setup rebuilt it under the laptop account with the same scores. A subsequent setup with the package index disabled and [run.bat](../run.bat) kept the SHA-256 hash unchanged. The launcher checked the packages and model before opening Chrome. The health endpoint returned `ok` on 127.0.0.1 port 8501. With that port occupied the port selector returned 8502.
+- **Offline and layout.** An isolated Chrome test blocked external requests and restricted name resolution to local addresses. The test server also blocked outgoing connections to non-loopback IPs. The six screens worked with local assets and no external requests. The laptop stayed connected and no system network settings changed. Inspected desktop at 1366 × 768 and narrow browser viewports at 390 × 844 and 320 × 650. Checked the keyboard focus outline and Enter on Reset. These were browser sizes on Windows, without a physical phone.
+- **Performance.** Measured from a warm button click until the new estimate or the tenth listing was visible. Alternated Civic mileage between 100,000 and 75,000 km and automatic petrol budgets between PKR 2,999,999 and 3,000,000. Both groups met the requirement of at least 9 of 10 within 2 seconds. Removing an extra prediction rerun reduced the observed range from 893–987 ms to 347–454 ms.
+
+| Action | Ten measured times in milliseconds | Within 2 seconds |
+| --- | --- | --- |
+| Estimate Price | 445, 384, 407, 437, 391, 417, 347, 450, 454, 429 | 10/10 |
+| Search | 592, 946, 951, 1008, 983, 961, 955, 985, 533, 567 | 10/10 |
 
 ## Phase 3 evidence
 

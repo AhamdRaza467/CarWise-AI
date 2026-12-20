@@ -10,12 +10,14 @@ import joblib
 import numpy as np
 import pandas as pd
 import sklearn
+from sklearn.compose import ColumnTransformer
 from sklearn.exceptions import InconsistentVersionWarning
 from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.utils.validation import check_is_fitted
 
-from car_data import DATA_DATE, FEATURES, MODEL_PATH, load_data, validate_car
+from car_data import CATEGORIES, DATA_DATE, FEATURES, MODEL_PATH, NUMBERS, load_data, validate_car
 
 RETRAIN = "Train the model in VS Code, then retry. Run python train.py."
 
@@ -26,18 +28,31 @@ def check_bundle(bundle):
     info = bundle["metadata"]
     scores = bundle["metrics"]
     points = bundle["test_results"]
-    if not isinstance(pipeline, Pipeline) or not isinstance(pipeline[-1], LinearRegression):
+    if (not isinstance(pipeline, Pipeline) or len(pipeline) != 2
+            or not isinstance(pipeline[0], ColumnTransformer)
+            or not isinstance(pipeline[1], LinearRegression)):
         raise ValueError("Expected a regression pipeline.")
     check_is_fitted(pipeline)
+    prepare = pipeline[0]
+    check_is_fitted(prepare)
+    for name, kind, fields in (("text", OneHotEncoder, CATEGORIES), ("numbers", StandardScaler, NUMBERS)):
+        step = prepare.named_transformers_[name]
+        if not isinstance(step, kind) or list(step.feature_names_in_) != fields:
+            raise ValueError("Incompatible preprocessing.")
+        check_is_fitted(step)
     if info["features"] != FEATURES or list(pipeline.feature_names_in_) != FEATURES:
         raise ValueError("Model inputs have changed.")
+    counts = info["counts"]
+    if (info["algorithm"] != "LinearRegression" or counts["train"] < 1 or counts["test"] < 2
+            or counts["train"] + counts["test"] != counts["eligible"]):
+        raise ValueError("Invalid training details.")
     if (info["versions"]["scikit-learn"] != sklearn.__version__
             or info["dataset_date"] != DATA_DATE or not info["model_version"]):
         raise ValueError("Model version is incompatible.")
     for key in ("mae_pkr", "r2", "median_baseline_mae_pkr", "training_median_pkr", "within_5_percent"):
         if not np.isfinite(scores[key]):
             raise ValueError("Invalid model metrics.")
-    if (not isinstance(points, pd.DataFrame) or len(points) != info["counts"]["test"]
+    if (not isinstance(points, pd.DataFrame) or len(points) != counts["test"]
             or not np.isfinite(points[["actual_pkr", "predicted_pkr"]].to_numpy()).all()):
         raise ValueError("Invalid test results.")
 

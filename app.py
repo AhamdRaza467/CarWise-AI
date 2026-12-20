@@ -14,7 +14,7 @@ from car_data import (
 )
 from predict import load_model, predict_price
 from rules import (
-    FILTERS, compare_prices, evaluate_deal, find_cars, listing_page, positive_pkr, whole_number,
+    FILTERS, PAGE_SIZE, compare_prices, evaluate_deal, find_cars, listing_page, positive_pkr, whole_number,
 )
 
 ASSETS = PROJECT_DIR / "assets"
@@ -72,15 +72,15 @@ def metric(label, value, note, symbol):
 
 def market_stats(cars):
     prices = cars.price_pkr
-    low, high = prices.min(), prices.max()
+    low, median, high = prices.min(), prices.median(), prices.max()
     years = sorted(cars.year.unique())
     period = str(years[0]) if len(years) == 1 else f"{years[0]} – {years[-1]}"
     brands = cars.brand.nunique()
     stats = [
         metric("Eligible listings", f"{len(cars):,}", f"{brands} brand" + ("s" if brands > 1 else ""), "directions_car"),
         metric("Supported models", cars.model.nunique(), f"Model year{'s' if len(years) > 1 else ''} {period}", "category"),
-        metric("Median asking price", f"{prices.median()/1e5:,.2f} <small>lakh</small>",
-               f"PKR {prices.median():,.0f}", "payments"),
+        metric("Median asking price", f"{median/1e5:,.2f} <small>lakh</small>",
+               f"PKR {median:,.0f}", "payments"),
         metric("Price range", f"{low/1e5:,.2f} – {high/1e5:,.2f} <small>lakh</small>",
                f"PKR {low:,} – {high:,}", "swap_vert"),
     ]
@@ -297,11 +297,9 @@ def car_inputs(prefix="", slot=""):
     else:
         st.caption("Choose a model to see its mileage range.")
 
-    busy = state.pop(prefix + "estimating", False)
-    st.button(f"Estimate {slot}" if slot else "Estimate Price", key=prefix + "submit",
-              type="primary", icon=":material/auto_awesome:", width="stretch",
-              on_click=start_estimate, args=(prefix,), disabled=busy or model is None)
-    if busy and model is not None:
+    submit = st.empty()
+    if state.pop(prefix + "estimating", False) and model is not None:
+        submit.button("Estimating...", key=prefix + "busy", type="primary", width="stretch", disabled=True)
         with st.spinner("Estimating the asking price…"):
             try:
                 for field, choice in selections.items():
@@ -312,7 +310,12 @@ def car_inputs(prefix="", slot=""):
                 state[prefix + "prediction"] = (car, predict_price(car, cars))
             except (ValueError, OSError) as error:
                 state[prefix + "input_error"] = str(error)
-        st.rerun()
+        # Only a completed comparison needs to redraw a panel above this form.
+        if slot and prefix + "prediction" in state:
+            st.rerun()
+    submit.button(f"Estimate {slot}" if slot else "Estimate Price", key=prefix + "submit",
+                  type="primary", icon=":material/auto_awesome:", width="stretch",
+                  on_click=start_estimate, args=(prefix,), disabled=model is None)
     if prefix + "input_error" in state:
         st.error(state[prefix + "input_error"])
 
@@ -611,6 +614,9 @@ def find_screen():
     if matches.empty:
         st.info("0 matches. Raise the budget or remove a filter and search again.")
         return
+    # A restored CSV can have fewer pages than the previous search.
+    if state.search_page > 1 and (state.search_page - 1) * PAGE_SIZE >= len(matches):
+        state.search_page = 1
     listings, pages = listing_page(matches, state.search_page)
     with st.container(horizontal=True, vertical_alignment="center", key="pager"):
         with st.container(width="stretch"):

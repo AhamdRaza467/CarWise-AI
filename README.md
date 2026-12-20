@@ -2,24 +2,30 @@
 
 **Sab se pehle** VS Code mein woh CarWise folder kholo jahan AGENTS.md, train.py aur cars.csv nazar aate hain. Isi folder mein Codex ki new chat kholo. Word report alag se upload karne ki zaroorat nahi.
 
-## Phase 6 app Windows par chalayein
+## Phase 7 · Windows par app kaise chalayein
+
+1. Pehli baar **[setup.bat](setup.bat)** par double-click karein. Internet pehli installation ke liye chahiye. Python 3.12 ho to setup usay use karega. Agar sirf doosra Python aur pip milen to setup Windows x64 ke liye Python 3.12 isi project ke `.python` folder mein download karega.
+2. **[run.bat](run.bat)** par double-click karein. Browser khud khulega. Address aam tor par `http://127.0.0.1:8501` hai. Port busy ho to window mein dikhaya hua doosra address use karein.
+3. App band karne ke liye CarWise ki terminal window mein **Ctrl+C** dabayein ya woh window band karein. Sirf browser tab band karne se server chalta rahega. Dobara kholne ke liye sirf **run.bat** chahiye.
+
+Setup dobara chala sakte hain. Yeh `.venv`, required packages, original CSV aur SQLite check karta hai. Model missing ya incompatible ho to hi training hoti hai. Agar purani `.venv` compatible na ho to uska naam badal kar setup dobara chalayein. Kisi aur ki Joblib file use na karein. Local model, history aur Python folders Git mein shamil nahi hain.
 
 **Dashboard** par brand aur year se listings filter karein. **Predict Price** par car ki details aur mileage dein. **Check Deal** mein seller ki demand ko estimate se milayein. **Find Cars** mein budget ke andar September 2026 ki listings dekhein aur **Compare Cars** mein A aur B ka farq dekhein.
 
-[Dashboard aur prediction](docs/TESTS.md#phase-4-evidence) · [Buyer screens](docs/TESTS.md#phase-5-evidence) · [History aur test results](docs/TESTS.md#phase-6-evidence)
+[Windows test results](docs/TESTS.md#phase-7-evidence) · [Dashboard aur prediction](docs/TESTS.md#phase-4-evidence) · [Buyer screens](docs/TESTS.md#phase-5-evidence) · [History](docs/TESTS.md#phase-6-evidence)
 
-Python 3.12 ke saath project folder mein PowerShell kholein. Pehli dafa ye commands chalayein.
+PowerShell se yehi kaam karne ke liye project folder mein ye commands chalayein. Activation ki zaroorat nahi.
 
 ```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe train.py
+.\setup.bat
+.\run.bat
 ```
 
-App shuru karne ke liye har baar sirf ye command chalayein.
+Agar khud model dobara train karna ho aur CLI mein Civic ka example dekhna ho to ye commands use karein.
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe train.py
+.\.venv\Scripts\python.exe predict.py
 ```
 
 `train.py` local `car_model.joblib` banata hai. Sirf apna train kiya hua model use karein. App dobara kholne se model train nahi hota.
