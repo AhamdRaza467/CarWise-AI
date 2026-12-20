@@ -2,9 +2,11 @@
 
 **Sab se pehle** VS Code mein woh CarWise folder kholo jahan AGENTS.md, train.py aur cars.csv nazar aate hain. Isi folder mein Codex ki new chat kholo. Word report alag se upload karne ki zaroorat nahi.
 
-## Phase 4 app Windows par chalayein
+## Phase 5 app Windows par chalayein
 
-**Dashboard** par brand aur year se listings filter karein. **Predict Price** par car ki details aur mileage dein. Estimate September 2026 ki asking prices par based hai. [Screenshots aur test results](docs/TESTS.md#phase-4-evidence) dekhein.
+**Dashboard** par brand aur year se listings filter karein. **Predict Price** par car ki details aur mileage dein. **Check Deal** mein seller ki demand ko estimate se milayein. **Find Cars** mein budget ke andar September 2026 ki listings dekhein aur **Compare Cars** mein A aur B ka farq dekhein.
+
+[Dashboard aur prediction](docs/TESTS.md#phase-4-evidence) · [Buyer screens aur test results](docs/TESTS.md#phase-5-evidence)
 
 Python 3.12 ke saath project folder mein PowerShell kholein. Pehli dafa ye commands chalayein.
 

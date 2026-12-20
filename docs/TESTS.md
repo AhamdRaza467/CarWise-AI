@@ -7,12 +7,12 @@ Start each run with the date, OS, Python and package versions, input data date, 
 | T01 / D01, A01–05 | Train twice on the original file with seed 42. | Match the split and reproduce MAE within PKR 1,000 and R² within 0.002. Beat the median baseline. | Pass | [Both runs](#phase-3-evidence) matched all 835 predictions. |
 | T02 / F01–04 | Open Dashboard. Filter by Honda, then reset. | Show 1,280 Honda records, then 4,175 records and a median of PKR 3,375,000. Model metrics stay fixed. | Pass | [Dashboard and filters](#phase-4-evidence) matched. |
 | T03 / F05–06, B01 | Estimate the reference Civic, then enter 100,000 km. | Match the reference within PKR 100. Hide the old result on edit. Recalculate to about PKR 5,402,687. | Pass | [Both estimates](#phase-4-evidence) matched exactly. Edit and reset cleared the result. |
-| T04 / D02–04, B01 | Try Toyota with Civic, −1 km and a blank or zero demand. | Reject the wrong model and mileage. Allow an estimate without a demand. Block a deal check with no valid demand. | Not run | [Car inputs passed](#phase-4-evidence). Seller demand checks remain pending. |
-| T05 / F07, B02 | Check the Civic. Use the PKR 5 million example in Section 5 for the ±5% boundaries. | Show Above estimate for the Civic. Both boundaries count as Near. A rupee beyond either boundary changes the label. | Not run |  |
-| T06 / F08–09, B03 | Try the 30 lakh example, then a PKR 1 budget. | Return 382 matches in the stated order, then a clear empty result. Never exceed the budget. | Not run |  |
-| T07 / F10–11, B04 | Check the two gaps in Section 5, then equal gaps. Clear one seller’s demand. | Identify the 0.42% gap as lower, then show a tie. Finally, keep both estimates and hide the deal ranking. | Not run |  |
+| T04 / D02–04, B01 | Try Toyota with Civic, −1 km and a blank or zero demand. | Reject the wrong model and mileage. Allow an estimate without a demand. Block a deal check with no valid demand. | Pass | [Phase 5](#phase-5-evidence) · Invalid demands blocked, valid car estimate kept. |
+| T05 / F07, B02 | Check the Civic. Use the PKR 5 million example in Section 5 for the ±5% boundaries. | Show Above estimate for the Civic. Both boundaries count as Near. A rupee beyond either boundary changes the label. | Pass | [Phase 5](#phase-5-evidence) · Civic and all four boundary checks matched. |
+| T06 / F08–09, B03 | Try the 30 lakh example, then a PKR 1 budget. | Return 382 matches in the stated order, then a clear empty result. Never exceed the budget. | Pass | [Phase 5](#phase-5-evidence) · 382 rows, 39 pages, empty state and transfers verified. |
+| T07 / F10–11, B04 | Check the two gaps in Section 5, then equal gaps. Clear one seller’s demand. | Identify the 0.42% gap as lower, then show a tie. Finally, keep both estimates and hide the deal ranking. | Pass | [Phase 5](#phase-5-evidence) · Lower gap, tie, missing demand and replacement passed. |
 | T08 / F12–13, B05 | Save once, restart, view, cancel deletion and finally confirm. | One entry survives restart and cancellation. Confirmation removes only that entry. | Not run |  |
-| T09 / Q01–08 | Run the checks in Section 7, including missing files. | Record the timings, verify offline access and restore each failed feature without losing saved results. | Not run | [Browser, speed and recovery checks](#phase-4-evidence) covered two screens on Linux. Windows and full demo pending. |
+| T09 / Q01–08 | Run the checks in Section 7, including missing files. | Record the timings, verify offline access and restore each failed feature without losing saved results. | Not run | [Prediction](#phase-4-evidence) and [search](#phase-5-evidence) timings recorded on Linux. Windows and full demo pending. |
 | T10 / O01–02 | If approved, add 15,000 km for one year to the Civic scenario. | Use a 2018 equivalent at 90,000 km. Expect about PKR 5,216,523. Stop if a later year falls outside the data. | Deferred |  |
 
 ## Phase 3 evidence
@@ -74,6 +74,40 @@ Checked the layout at 1366 × 768, 1024 × 768, 820 × 800, 390 × 844 and 320 �
 | Dashboard at 390 × 844 | Car details | Estimate after scrolling |
 | --- | --- | --- |
 | ![Mobile dashboard](screenshots/mobile-dashboard.png) | ![Mobile prediction inputs](screenshots/mobile-form.png) | ![Mobile result](screenshots/mobile-civic.png) |
+
+## Phase 5 evidence
+
+**20 December 2026 · Linux 6.18.64 · Python 3.12.14 · Chromium 156.0.8078.79 · CSV dated 28 September 2026 · seed 42**
+
+Used the [same dependencies](../requirements.txt) as Phase 4, including Streamlit 1.68.0 and Plotly 7.2.0. The app used local model `2026-12-19T17:16:46.325093+00:00`. The SHA-256 hashes of the model, CSV and Word file were unchanged.
+
+Ran `python -m unittest discover -s tests -v` against [the core tests](../tests/test_core.py). All **25 tests passed**. The tests use temporary training files and read [the reference cases](reference_cases.json). The running app uses the original eligible listings and the saved model.
+
+| Check | Observed result |
+| --- | --- |
+| T04 · Validation | The [car input checks](#phase-4-evidence) passed again. Blank, zero, negative and fractional demands and budgets were rejected. A car could be estimated without a demand. Editing the car cleared its estimate and old demand. |
+| T05 · [Check Deal](screenshots/check-deal.png) | Civic estimate PKR 5,441,753, demand PKR 5,800,000, gap +PKR 358,247 (+6.58%), Above estimate. Changing only demand removed the label and kept the estimate. Rechecking PKR 4,950,000 and PKR 5,441,753 gave Below and Near. The rule tests blocked additional model inference. |
+| T05 · Exact thresholds | With a PKR 5,000,000 estimate, demands of PKR 4,749,999, 4,750,000, 5,250,000 and 5,250,001 returned Below, Near, Near and Above respectively. The displayed magnitudes all rounded to 5.00%. |
+| T06 · [Find Cars](screenshots/find-cars.png) | PKR 3,000,000, Petrol and Automatic returned 382 rows. First came a 2021 Suzuki Cultus at 69,300 km, 1,000 cc and exactly PKR 3,000,000. The full order matched an independent sort using the CSV row index as the last key. PKR 1 gave zero matches. |
+| T06 · Paging and transfer | Pages 1 and 39 held 10 and 2 rows. Previous, Next and direct page selection worked. Page 39 survived a dashboard visit. Selecting Suzuki, Cultus and 1,000 cc returned 16 rows starting on page 1. Reset cleared all filters. Sending the Cultus to Predict Price gave PKR 3,527,556 and prefilled a separate PKR 3,000,000 demand. |
+| T07 · [Compare Cars](screenshots/compare-cars.png) | The 2019 Corolla at 80,000 km gave PKR 5,078,752. A demand of PKR 5,100,000 gave +PKR 21,248 (+0.42%), Near estimate. B had the lower signed gap. The two estimates differed by PKR 363,001 (3.63 lakh). |
+| T07 · Independent slots | Verified manual entry, transfers from all three source screens, Replace, individual resets and Reset both. Clearing a demand kept both estimates and the difference while hiding the ranking. Demands one rupee above each estimate displayed +0.00% and tied. Negative versus positive gaps also passed the unit test. |
+
+**Browser verification** — Ran Streamlit locally and navigated all five screens. Inspected the three new screens at 1366 × 768 and 390 × 844. Also checked Find Cars at 320, 964 and 1024 px wide. Corrected mobile pager spacing, wrapped buttons and a clipped Search label. Tested in a separate copy without a model. Find Cars returned the same 382 listings. The other buyer screens showed the model recovery instructions.
+
+**T09 partial** — In the model-free copy, ten warm searches from click to ten visible results took 1.223, 0.783, 0.693, 0.768, 1.927, 0.855, 1.096, 0.720, 1.150 and 0.823 seconds. The Windows laptop, full offline demo and History checks are still pending.
+
+### Phase 5 screenshots
+
+![Seller deal with the reference Civic](screenshots/check-deal.png)
+
+![Historical listings within budget](screenshots/find-cars.png)
+
+![The two reference cars](screenshots/compare-cars.png)
+
+| Check Deal | Find Cars | [Results and paging](screenshots/mobile-results.png) | Compare Cars |
+| --- | --- | --- | --- |
+| ![Deal](screenshots/mobile-deal.png) | ![Search](screenshots/mobile-find.png) | ![Results](screenshots/mobile-results.png) | ![Comparison](screenshots/mobile-compare.png) |
 
 ## Reporting a result
 
