@@ -1,4 +1,4 @@
-"""Phase 7 startup checks. Never open a browser or touch the user's history."""
+"""Test startup without opening a browser or touching the user's history."""
 
 from contextlib import redirect_stdout
 from io import StringIO

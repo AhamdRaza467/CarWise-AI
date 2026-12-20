@@ -15,7 +15,7 @@ from predict import predict_price
 from rules import evaluate_deal
 from train import save_model, train_model
 
-REFERENCE = json.loads((PROJECT_DIR / "docs/reference_cases.json").read_text(encoding="utf-8"))
+REFERENCE = json.loads(Path(__file__).with_name("reference_cases.json").read_text(encoding="utf-8"))
 CIVIC = REFERENCE["T03"]["car"]
 
 

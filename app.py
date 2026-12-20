@@ -876,7 +876,7 @@ except (OSError, ValueError) as error:
     st.button("Retry", icon=":material/refresh:")
     st.stop()
 
-# Phase 3 already caches the fitted model by file signature. Never train here.
+# load_model reuses the fitted pipeline until the model file changes.
 try:
     model = load_model(cars)
 except (OSError, ValueError) as error:

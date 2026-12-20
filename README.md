@@ -1,72 +1,156 @@
-# CarWise AI for VS Code and Codex
+# CarWise AI
 
-**Sab se pehle** VS Code mein woh CarWise folder kholo jahan AGENTS.md, train.py aur cars.csv nazar aate hain. Isi folder mein Codex ki new chat kholo. Word report alag se upload karne ki zaroorat nahi.
+Estimate the advertised price of a used car in Pakistan, check a seller’s asking price and compare alternatives within a budget. CarWise runs locally on Windows using a September 2026 snapshot of PakWheels listings.
 
-## Phase 7 · Windows par app kaise chalayein
+![Python 3.12](https://img.shields.io/badge/Python-3.12-306998) ![Streamlit 1.68](https://img.shields.io/badge/Streamlit-1.68-B33C42) ![scikit-learn 1.8](https://img.shields.io/badge/scikit--learn-1.8-006951) ![SQLite](https://img.shields.io/badge/Storage-SQLite-365B66)
 
-1. Pehli baar **[setup.bat](setup.bat)** par double-click karein. Internet pehli installation ke liye chahiye. Python 3.12 ho to setup usay use karega. Agar sirf doosra Python aur pip milen to setup Windows x64 ke liye Python 3.12 isi project ke `.python` folder mein download karega.
-2. **[run.bat](run.bat)** par double-click karein. Browser khud khulega. Address aam tor par `http://127.0.0.1:8501` hai. Port busy ho to window mein dikhaya hua doosra address use karein.
-3. App band karne ke liye CarWise ki terminal window mein **Ctrl+C** dabayein ya woh window band karein. Sirf browser tab band karne se server chalta rahega. Dobara kholne ke liye sirf **run.bat** chahiye.
+![CarWise dashboard showing listing counts, median asking price and market trends](screenshots/dashboard.png)
 
-Setup dobara chala sakte hain. Yeh `.venv`, required packages, original CSV aur SQLite check karta hai. Model missing ya incompatible ho to hi training hoti hai. Agar purani `.venv` compatible na ho to uska naam badal kar setup dobara chalayein. Kisi aur ki Joblib file use na karein. Local model, history aur Python folders Git mein shamil nahi hain.
+## Explore a car purchase
 
-**Dashboard** par brand aur year se listings filter karein. **Predict Price** par car ki details aur mileage dein. **Check Deal** mein seller ki demand ko estimate se milayein. **Find Cars** mein budget ke andar September 2026 ki listings dekhein aur **Compare Cars** mein A aur B ka farq dekhein.
+| Screen | What you can do |
+| --- | --- |
+| Dashboard | Filter by brand and year. Explore price trends, brand averages, mileage and transmission mix. A fifth chart compares predictions with held-out listing prices. |
+| Predict Price | Select a vehicle configuration found in the dataset and enter its mileage. See an estimate in PKR and lakh alongside the model’s average test error. |
+| Check Deal | Enter a seller’s demand to see the difference in rupees and as a percentage of the estimate. |
+| Find Cars | Search historical listings within a budget. Filter by brand, model, fuel, transmission and engine size. Send a result to prediction or comparison. |
+| Compare Cars | Compare two estimates side by side. Add both asking prices to see which has the lower percentage gap. |
+| History | Save an estimate or checked deal locally. Reopen the original result, reuse its inputs or delete it after confirmation. |
 
-[Windows test results](docs/TESTS.md#phase-7-evidence) · [Dashboard aur prediction](docs/TESTS.md#phase-4-evidence) · [Buyer screens](docs/TESTS.md#phase-5-evidence) · [History](docs/TESTS.md#phase-6-evidence)
+### Screenshots
 
-PowerShell se yehi kaam karne ke liye project folder mein ye commands chalayein. Activation ki zaroorat nahi.
+Use the linked titles to open full-size screenshots.
+
+| [Price prediction](screenshots/prediction.png) | [Seller deal](screenshots/deal.png) |
+| --- | --- |
+| ![Honda Civic estimate with mileage limits and test error](screenshots/prediction.png) | ![Seller demand compared with the Civic estimate](screenshots/deal.png) |
+| **[Budget search](screenshots/budget.png)** | **[Side-by-side comparison](screenshots/comparison.png)** |
+| ![Petrol automatic listings within PKR 3 million](screenshots/budget.png) | ![Civic and Corolla prices and specifications](screenshots/comparison.png) |
+
+<details>
+<summary>Prediction history with demonstration records</summary>
+
+![Two locally saved estimates with their original deal results](screenshots/history.png)
+
+</details>
+
+## Run on Windows
+
+Download and extract the repository, or clone it with Git. Use 64-bit Windows and Python 3.12 with pip. The first installation requires internet access.
+
+1. Double-click [setup.bat](setup.bat). It creates or reuses `.venv`, installs the [pinned packages](requirements.txt), checks the dataset and prepares SQLite. It trains a model only if the local one is missing or incompatible.
+2. Double-click [run.bat](run.bat). The app opens in your default browser, usually at `http://127.0.0.1:8501`. If the port is busy, use the address printed in the CarWise window.
+3. Keep the window open while using the app. Press **Ctrl+C** there to stop the server. For later sessions, use **run.bat** alone.
+
+If Python 3.12 is missing but another Python with pip is available on the command line, setup can download a project-local Python 3.12 runtime using uv. The installed app works offline. Startup uses the saved model without installing packages or training again.
+
+### Manual setup
+
+Run these commands in PowerShell. No virtual environment activation is required.
 
 ```powershell
-.\setup.bat
-.\run.bat
-```
-
-Agar khud model dobara train karna ho aur CLI mein Civic ka example dekhna ho to ye commands use karein.
-
-```powershell
+git clone https://github.com/AhamdRaza467/CarWise-AI.git
+cd CarWise-AI
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe train.py
-.\.venv\Scripts\python.exe predict.py
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address=127.0.0.1
 ```
 
-`train.py` local `car_model.joblib` banata hai. Sirf apna train kiya hua model use karein. App dobara kholne se model train nahi hota.
+### Train, predict and test
 
-## Prediction History
-
-1. **Predict Price** par estimate nikalein. Sirf estimate rakhna ho to **Save Prediction** dabayein. Seller ki demand bhi rakhni ho to **Check Deal** par demand check karein aur phir save karein.
-2. **History** mein naya record sab se upar hoga. **View Details** se us waqt ki price, deal, model version, dataset date aur average error (MAE) dekhein. Model dobara train karne se purane results nahi badalte.
-3. **Use Again** se gaari ki details aur agar maujood ho to seller ki demand copy hoti hai. Zaroorat ke mutabiq details badlein aur **Estimate Price** dabayein. Naya result alag se save kar sakte hain.
-4. **Delete** ke baad **Cancel** se record rahega. **Confirm Delete** se sirf chuna hua record mitega.
-
-Python mein SQLite pehle se shamil hai. App zaroorat par apne folder mein `carwise.sqlite3` banati hai. History us computer par rehti hai jahan Streamlit chal raha hai. Is single-user app mein sab browser sessions aik hi history dekh sakte hain. Database aur uski temporary files private rakhein.
-
-Save fail ho to estimate screen par rahega. Agar file busy ho to kuch der baad **Retry** dabayein. Agar database kharab ho to app band karein, database aur uski saath wali files ki copy mehfooz rakhein aur recovery ke liye madad lein. Original file delete ya overwrite na karein.
-
-Project ke tests temporary databases use karte hain. PowerShell mein ye command chalayein.
+Run `train.py` again to replace the local model after an intentional data or environment change. Only load a Joblib file you trained yourself. To run the example prediction and automated tests from the project root, use the following commands.
 
 ```powershell
+.\.venv\Scripts\python.exe predict.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-## Shuruati planning ke steps
+The example is a 2019 Honda Civic with a 1,800 cc petrol engine, automatic transmission and 75,000 km. The tested model estimates **PKR 5,441,753** (54.42 lakh). A demand of PKR 5,800,000 is PKR 358,247 above that estimate, a gap of **+6.58%**.
 
-1. [Prompts](PROMPTS.md) se sirf Prompt 1 copy kar ke bhejo. Ye pehle requirements check karega.
-2. [Decisions](docs/DECISIONS.md) mein S1–S6 review karo. Agar sir ki rubric ya koi extra condition hai to isi stage par de do.
-3. [Design sample](docs/CarWise_Design.html) ko browser mein kholo. Ismein teen sample screens hain. Ye sirf visual reference hai. Buttons abhi kaam nahi karte.
-4. Requirements confirm karne ke baad Prompt 2 se architecture banwao. Plan pasand aaye to implementation ke prompts ek ek kar ke chalao.
-5. Har step ke baad badli hui files, test output aur viva explanation dekho. Agar issue aaye to PROMPTS.md ka repair prompt use karo.
+The 42 automated tests cover data validation, repeatable training, model loading, pricing rules, search, comparison, history and the Windows launcher. Tests that write or delete data use temporary files.
 
-## Folder guide
+## Data and model
 
-| File | Kaam |
-| --- | --- |
-| [AGENTS.md](AGENTS.md) | Project rules for Codex |
-| [Original Word report](docs/CarWise_AI_Requirements.docx) | Nine-page requirements draft |
-| [Requirements](docs/REQUIREMENTS.md) | Searchable version of the same scope, fields, rules and tests |
-| [Frontend brief](docs/FRONTEND.md) | Layout, visual style, interaction and quality checks |
-| [Test log](docs/TESTS.md) | Acceptance checks and space for evidence |
-| [History](history.py) | Local SQLite storage and validated reuse of saved inputs |
-| [History tests](tests/test_history.py) | Save, restart, retry, recovery and confirmed deletion |
-| [Reference cases](docs/reference_cases.json) | Expected values for testing the real model |
-| [Existing setup guide](README.txt) | How to run the original CLI training and prediction in Windows |
+[Pakistan Used Cars Dataset: Prices & Specs 2026](https://www.kaggle.com/datasets/danishjmeo/pakistan-used-cars-dataset-prices-and-specs-2026) was collected by **Danish Javaid Meo** from PakWheels listings on 28 September 2026. The original content belongs to PakWheels and its users. The source specifies **education and research only**.
 
-**Privacy**  Is folder mein academic details aur educational-use dataset hain. Isay public repository mein publish na karo jab tak sharing permissions aur personal details review na kar lo.
+The included `cars.csv` retains all 10,589 rows and eight columns from `pakwheels_used_cars_2026_clean.csv`. Listing titles and URLs are omitted. To reproduce this input from the source, keep the following columns in original row order and save the result as `cars.csv` in the project root.
+
+```text
+brand,model,year,mileage_km,engine_cc,fuel_type,transmission,price_pkr
+```
+
+After removing 203 incomplete rows and 12 duplicates, CarWise filters for ten models, years 2010–2026 and engines from 600 to 2,000 cc. The remaining **4,175 listings** supply the dashboard, dropdowns, budget search and training data.
+
+| Honda | Suzuki | Toyota |
+| --- | --- | --- |
+| City, Civic | Alto, Cultus, Mehran, Swift, Wagon R | Corolla, Vitz, Yaris |
+
+### How the estimate works
+
+The regression predicts `price_pkr` from seven inputs. A scikit-learn pipeline one-hot encodes the brand, model, fuel and transmission and standardizes the year, mileage and engine size. Preprocessing and multiple linear regression are fitted on the training rows only. Joblib stores the fitted pipeline, dataset identity, model version, metrics and test predictions together.
+
+Seller demand and budget stay outside the model. A separate rule labels demands within ±5% of the rounded estimate as **Near estimate**, including both limits. The other labels are **Below estimate** and **Above estimate**. The 5% threshold is a comparison rule. It does not measure prediction uncertainty.
+
+### Held-out results
+
+An 80/20 split with random seed 42 produced 3,340 training rows and 835 test rows.
+
+| Measure | Result |
+| --- | ---: |
+| Mean absolute error (MAE) | PKR 416,799.35 |
+| Baseline MAE using the training median of PKR 3,397,500 | PKR 1,238,346.71 |
+| R² | 0.867940 |
+| Test listings within 5% of the estimate | 235 of 835 |
+
+The average absolute error was about **4.17 lakh** on unseen listings. Individual errors can be larger. R² measures how much of the variation in test prices the model explains.
+
+## Architecture
+
+Python runs the app and its pricing rules. Streamlit renders the interface, Plotly draws the interactive charts, pandas and NumPy handle the data, and scikit-learn uses SciPy for numerical computation. SQLite stores only the predictions the user chooses to save.
+
+```mermaid
+flowchart LR
+    CSV["cars.csv"] --> Data["Clean and validate listings"]
+    Data --> Train["Train and evaluate regression"]
+    Train --> Model["Local Joblib pipeline"]
+    Model --> Predict["Price estimation"]
+    Data --> Predict
+    Data --> Rules["Budget search and comparison rules"]
+    Data --> UI["Streamlit and Plotly"]
+    Predict --> UI
+    Rules --> UI
+    UI <--> DB["SQLite history"]
+```
+
+### Repository layout
+
+```text
+CarWise-AI/
+├── .streamlit/config.toml
+├── assets/                 # Styles and local SVG artwork
+├── screenshots/            # Six views of the running app
+├── tests/                  # Automated tests and reference_cases.json
+├── app.py                  # Screens, forms and navigation
+├── car_data.py             # Shared data preparation and validation
+├── train.py                # Training and evaluation
+├── predict.py              # Model loading, prediction and CLI
+├── rules.py                # Deal checks, search and comparison
+├── history.py              # SQLite storage
+├── launcher.py             # Environment checks and local server startup
+├── cars.csv
+├── requirements.txt
+├── setup.bat
+├── run.bat
+├── .gitignore
+└── README.md
+```
+
+The environment, trained model and `carwise.sqlite3` stay on the local machine. Browser sessions connected to the same server share one history. Retraining leaves previously saved estimates intact.
+
+## Limitations and future work
+
+These are advertised asking prices from one historical snapshot. Final transaction prices and current market conditions can differ. Condition, repair history, exact trim and location can affect a particular car’s value.
+
+A future evaluation could report errors by model and price range, then measure how well the same pipeline performs on newer listings collected with permission.
