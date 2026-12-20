@@ -2,7 +2,27 @@
 
 **Sab se pehle** VS Code mein woh CarWise folder kholo jahan AGENTS.md, train.py aur cars.csv nazar aate hain. Isi folder mein Codex ki new chat kholo. Word report alag se upload karne ki zaroorat nahi.
 
-## Abhi kya karna hai
+## Phase 4 app Windows par chalayein
+
+**Dashboard** par brand aur year se listings filter karein. **Predict Price** par car ki details aur mileage dein. Estimate September 2026 ki asking prices par based hai. [Screenshots aur test results](docs/TESTS.md#phase-4-evidence) dekhein.
+
+Python 3.12 ke saath project folder mein PowerShell kholein. Pehli dafa ye commands chalayein.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe train.py
+```
+
+App shuru karne ke liye har baar sirf ye command chalayein.
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+`train.py` local `car_model.joblib` banata hai. Sirf apna train kiya hua model use karein. App dobara kholne se model train nahi hota.
+
+## Shuruati planning ke steps
 
 1. [Prompts](PROMPTS.md) se sirf Prompt 1 copy kar ke bhejo. Ye pehle requirements check karega.
 2. [Decisions](docs/DECISIONS.md) mein S1–S6 review karo. Agar sir ki rubric ya koi extra condition hai to isi stage par de do.
@@ -21,9 +41,5 @@
 | [Test log](docs/TESTS.md) | Acceptance checks and space for evidence |
 | [Reference cases](docs/reference_cases.json) | Expected values for testing the real model |
 | [Existing setup guide](README.txt) | How to run the original CLI training and prediction in Windows |
-
-## Starter ka status
-
-Python scripts, dataset aur VS Code tasks included hain. Abhi Ctrl+Shift+B sirf original setup, training aur terminal prediction ke liye hai. Streamlit application baad mein implement hogi. Training ke baad local car_model.joblib banta hai. Demo mein seller ki **asking price** ka estimate show hoga. Ye September 2026 ke data par based hai.
 
 **Privacy**  Is folder mein academic details aur educational-use dataset hain. Isay public repository mein publish na karo jab tak sharing permissions aur personal details review na kar lo.

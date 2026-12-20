@@ -1,0 +1,169 @@
+/* Only named Streamlit containers and shared widget hooks are styled. */
+:root {
+    --petrol: #102F36;
+    --green: #006951;
+    --mint: #B9F4D9;
+    --muted: #506870;
+    --border: #D9E3E6;
+    --shadow: 0 2px 5px rgb(16 47 54 / 4%);
+}
+.stMainBlockContainer {
+    max-width: 1420px;
+    padding: 2rem clamp(1.4rem, 3vw, 3.2rem) 2.5rem;
+}
+.stApp { font-variant-numeric: tabular-nums; }
+.stHtml :is(h1, h2, h3, p) { padding: 0; margin: 0; }
+.stHtml h1 { font-size: 2.2rem; line-height: 1.13; letter-spacing: -.035em; }
+.stHtml h2 { font-size: 1.4rem; letter-spacing: -.02em; }
+.stHtml h3 { font-size: 1.22rem; letter-spacing: -.02em; }
+.stHtml p { color: var(--muted); line-height: 1.48; margin-top: .24rem; }
+.title { padding-bottom: .42rem; }
+.section { margin-top: 1.2rem; }
+.symbol {
+    font: 400 21px/1 "Material Symbols Rounded";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+}
+
+/* Keep Streamlit's own sidebar toggle available on narrow screens. */
+[data-testid="stHeader"] { background: transparent; height: 0; }
+[data-testid="stDecoration"], .stSidebar > div:has([data-testid="stSidebarResizeHandle"]) { display: none; }
+.stAppHeader:has([data-testid="stExpandSidebarButton"]) {
+    height: 3rem; background: var(--petrol);
+}
+.stApp:has([data-testid="stExpandSidebarButton"]) .stMainBlockContainer { padding-top: 5rem; }
+[data-testid="stExpandSidebarButton"] { width: auto; min-height: 42px; color: white; gap: .6rem; }
+[data-testid="stExpandSidebarButton"] span { color: var(--mint); }
+[data-testid="stExpandSidebarButton"]::after { content: "CarWise AI"; font-weight: 700; font-size: 1.1rem; }
+[data-testid="stSidebar"][data-collapsed="false"] { width: 236px !important; }
+[data-testid="stSidebarContent"] { padding: 0; }
+[data-testid="stSidebarHeader"] {
+    position: absolute; top: 0; right: 0; z-index: 2; padding: .5rem;
+}
+[data-testid="stSidebarUserContent"] { padding: 2rem 1rem 1.5rem; width: 100%; }
+[data-testid="stSidebarUserContent"] > div > .stVerticalBlock {
+    min-height: calc(100dvh - 3.5rem); gap: .45rem;
+}
+[data-testid="stSidebar"] .stElementContainer:has(.side-foot) { margin-top: auto; }
+.brand, .location, .eyebrow { display: flex; align-items: center; gap: .65rem; }
+.brand { padding: 0 .55rem; font-size: 1.62rem; font-weight: 750; letter-spacing: -.035em; white-space: nowrap; }
+.brand span { color: var(--mint); font-weight: 450; }
+.eyebrow {
+    font-weight: 650; font-size: .78rem; letter-spacing: .13em;
+    color: #A5C3C7; text-transform: uppercase;
+}
+.stSidebar .eyebrow { padding: 2.65rem .95rem .55rem; }
+.stPageLink a {
+    border-radius: .6rem; gap: .68rem; min-height: 46px; padding: .5rem 1rem;
+    color: #D8E7E9;
+}
+.stPageLink a p { font-weight: 550; font-size: 1rem; }
+.stPageLink a [data-testid="stIconMaterial"] { color: inherit; font-size: 1.28rem; }
+.stPageLink a > span { color: inherit; }
+.stSidebar .st-key-selected a { background: var(--mint); color: var(--petrol); }
+.stSidebar .st-key-selected p { font-weight: 700; }
+.side-foot { padding: 3rem .4rem 0; color: #BDD2D6; font-size: .91rem; }
+.side-foot img { width: 100%; opacity: .9; margin-bottom: 1.45rem; }
+.location { border-top: 1px solid #35545B; padding: 1.18rem 0 .22rem; color: white; font-weight: 600; gap: .4rem; }
+.location .symbol { color: var(--mint); font-size: 18px; }
+
+/* Forms and calls to action */
+.st-key-topline a, .stButton button[kind=primary] {
+    color: white; background: var(--green); padding: .45rem 1.2rem; min-height: 44px;
+    border-radius: 9px; font-weight: 650; box-shadow: var(--shadow);
+}
+.st-key-topline a:hover, .stButton button[kind=primary]:hover { background: #00513F; color: white; }
+.stButton button[kind=secondary] { color: var(--green); border-color: #B4CDC8; min-height: 42px; }
+.stButton button[kind=secondary]:hover { background: #E4F6EE; border-color: var(--green); }
+.stButton button p, [data-testid=stWidgetLabel] p { font-weight: 600; font-size: .96rem; }
+.stApp :is(button, a):focus-visible { outline: 3px solid #35AE91; outline-offset: 2px; }
+.stSelectbox [role=group], [data-testid=stTextInputRootElement] {
+    border-color: #C8D8DC; min-height: 42px;
+}
+.st-key-filters { padding-bottom: .2rem; }
+.st-key-filters [data-testid=stSelectboxIcon] { color: var(--muted); }
+.st-key-car_form { gap: 1.15rem; }
+.st-key-car_form [data-testid=stCaptionContainer] { margin-top: -.65rem; opacity: 1; }
+.st-key-car_form .stTextInput input { font-variant-numeric: tabular-nums; }
+
+/* Stat cards and chart panels */
+.stat, .explanation, .stMain .stVerticalBlock[class*="st-key-"] {
+    background: white; box-shadow: var(--shadow); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.24rem 1.38rem;
+}
+.stMain .stVerticalBlock.st-key-car_form { padding: 1.5rem; }
+.st-key-car_form [data-testid=stCaptionContainer] p { color: var(--muted); }
+.stMain .stVerticalBlock:has(> .stElementContainer > .stPlotlyChart) { gap: .4rem; }
+.stats { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1.38fr; gap: 1rem; }
+.stat { min-width: 0; padding: 1rem 1.17rem; }
+.stat-label {
+    display: flex; justify-content: space-between; align-items: center; gap: .25rem;
+    color: var(--muted); font-weight: 550; line-height: 1.25;
+}
+.stat .symbol { width: 34px; height: 34px; background: #E4F6EE; color: var(--green); border-radius: 10px; flex: none; }
+.stat strong { display: block; margin: .4rem 0 .2rem; font-size: 1.92rem; letter-spacing: -.035em; line-height: 1.25; }
+.stat small { font-size: 1rem; font-weight: 450; letter-spacing: 0; color: var(--muted); }
+.note { font-size: .91rem; color: var(--muted); }
+.performance { grid-template-columns: 1fr 1fr; }
+.performance .stat { padding: 1.5rem 1.1rem; }
+.performance strong { font-size: 1.6rem; }
+.stPlotlyChart { overflow: hidden; }
+
+/* Prediction result */
+.estimate {
+    background: var(--petrol); border-radius: 15px; color: white;
+    padding: 1.8rem; box-shadow: 0 5px 14px rgb(16 47 54 / 9%);
+}
+.estimate .eyebrow, .estimate p { color: #CCE0E3; }
+.estimate .symbol, .lakh { color: var(--mint); }
+.amount { font-weight: 700; font-size: clamp(1.9rem, 3vw, 2.65rem); letter-spacing: -.035em; margin-top: .9rem; }
+.lakh { font-size: 1.35rem; font-weight: 500; }
+.estimate hr { border-color: #426167; margin: 1.25rem 0; }
+.awaiting { padding: 2.7rem 0 1.4rem; }
+.awaiting .symbol { font-size: 40px; margin-bottom: 1rem; }
+.explanation { padding: 1.45rem; }
+.explanation .symbol { color: var(--green); margin-right: .35rem; }
+.explanation p { margin-top: .75rem; }
+.explanation b { color: var(--petrol); }
+.source { padding-top: 1rem; border-top: 1px solid var(--border); margin-top: 1rem; color: var(--muted); font-size: .93rem; }
+
+@media (max-width: 1230px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .performance .stat, .stat { padding: 1rem; }
+    .stat strong { font-size: 1.6rem; }
+    .side-foot { padding-top: 2rem; }
+}
+@media (max-width: 960px) {
+    .stMainBlockContainer { padding: 1.5rem 1.1rem; }
+    .stHtml h1 { font-size: 1.9rem; }
+    .stMainBlockContainer > .stVerticalBlock > div > .stHorizontalBlock:not(.st-key-filters, .st-key-topline) {
+        flex-direction: column;
+    }
+    .stMainBlockContainer > .stVerticalBlock > div > .stHorizontalBlock > .stColumn { width: 100%; }
+}
+@media (max-width: 620px) {
+    .stMainBlockContainer { padding-inline: .85rem; }
+    .st-key-topline { flex-direction: column; align-items: flex-start; gap: .5rem; }
+    .st-key-topline > div { flex: none; }
+    .st-key-filters { gap: .6rem; }
+    .st-key-filters .stElementContainer:has(.stSelectbox) { flex: 1 1 calc(50% - .3rem); }
+    .stat { padding: .85rem; }
+    .stats { gap: .65rem; }
+    .stat-label { font-size: .9rem; }
+    .stat strong { font-size: 1.45rem; }
+    .stats:not(.performance) .stat:last-child strong { font-size: 1.25rem; }
+    .stat small { font-size: .85rem; }
+    .stat .symbol { display: none; }
+    .note { font-size: .84rem; }
+    .stMain .stVerticalBlock.st-key-car_form, .estimate, .explanation { padding: 1.15rem; }
+}
+@media (max-width: 374px) {
+    .stats { grid-template-columns: 1fr; }
+    .stat .symbol { display: inline-flex; }
+}
+@media (min-width: 375px) and (max-width: 640px) {
+    .st-key-car_form .stHorizontalBlock:has(.stColumn) { display: grid; grid-template-columns: 1fr 1fr; }
+    .st-key-car_form .stColumn { min-width: 0; width: 100%; }
+}
